@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LAN Realms</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky pixel header with tabs, card grid of achievements, overlays for TV mode and the ceremony. One committed dark look, taken from the Pixel Realms moodboard. */
+:root{
+  --bg:#081820; --panel:#0d2621; --panel2:#12352E; --line:#28634B;
+  --green:#64B879; --cyan:#4EF2CF; --purple:#B99AFF; --gold:#E7BD73;
+  --text:#E4F3EA; --mute:#8FB3A3; --danger:#FF8A8A; --ink:#04100f;
+  --font-d:'Press Start 2P',ui-monospace,monospace; --font-b:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--bg);background-image:radial-gradient(900px 400px at 85% -5%,#12352E 0,transparent 70%),radial-gradient(700px 300px at 0 0,#0f2a3a55 0,transparent 70%);color:var(--text);font-family:var(--font-b);font-size:14px;line-height:1.5;margin:0;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{font-family:var(--font-d);font-size:14px;color:var(--gold);letter-spacing:1px;text-shadow:2px 2px 0 #000;margin-right:auto;line-height:1.4}
+.brand small{display:block;font-size:7px;color:var(--mute);letter-spacing:2px;margin-top:4px}
+select,input,textarea{font:inherit;color:var(--text);background:var(--ink);border:2px solid var(--line);border-radius:0;padding:8px 10px;min-width:0}
+textarea{width:100%;min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--cyan)}
+button{font-family:var(--font-d);font-size:9px;line-height:1.6;letter-spacing:.5px;color:var(--text);background:var(--panel2);border:2px solid var(--line);border-radius:0;padding:9px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:hover{border-color:var(--green)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.pri{background:#0f5a4a;border-color:var(--cyan);color:var(--cyan)}
+button.gold{background:#4a3a14;border-color:var(--gold);color:var(--gold)}
+button.danger{border-color:var(--danger);color:var(--danger)}
+button.ghost{background:transparent;box-shadow:none}
+button[disabled]{opacity:.4;cursor:not-allowed}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.nav button{white-space:nowrap;flex:none}
+.nav button.on{background:#0f5a4a;border-color:var(--cyan);color:var(--cyan)}
+.adm{border-color:var(--mute);color:var(--mute)}
+.adm.on{border-color:var(--gold);color:var(--gold);background:#4a3a14}
+main{padding-block:20px 60px}
+h1,h2,h3{font-family:var(--font-d);font-weight:400;margin:0;line-height:1.5;text-wrap:balance}
+h1{font-size:16px;color:var(--gold)}
+h2{font-size:12px;color:var(--cyan)}
+h3{font-size:10px;color:var(--text)}
+.sub{color:var(--mute);margin:6px 0 0}
+.note{border:2px dashed var(--line);padding:10px 12px;color:var(--mute);background:#0d262155;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.note button{flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 12px 0;margin-top:14px}
+.tabs button{flex:none;white-space:nowrap}
+.tabs button.on{background:#0f5a4a;border-color:var(--cyan);color:var(--cyan)}
+.tabs button.game{border-color:var(--purple)}
+.tabs button.game.on{background:#2c2250;color:var(--purple)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{flex:1 1 200px}
+.count{color:var(--mute);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{display:flex;gap:12px;background:var(--panel);border:2px solid var(--line);padding:12px;text-align:left;font-family:var(--font-b);font-size:14px;letter-spacing:0;box-shadow:4px 4px 0 var(--ink);width:100%;color:var(--text);min-width:0}
+.card:hover{border-color:var(--cyan)}
+.card.locked .ico{filter:grayscale(.9) brightness(.7)}
+.card.locked{background:#0a1d1a}
+.card .meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.card .nm{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.card .ds{color:var(--mute);font-size:13px}
+.card .ft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.ico{display:block;flex:none;background:var(--ink);border:2px solid var(--line);image-rendering:pixelated;padding:4px;object-fit:cover}
+.pts{font-family:var(--font-d);font-size:9px;color:var(--gold)}
+.pct{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tag{font-family:var(--font-d);font-size:7px;padding:3px 5px;border:1px solid var(--purple);color:var(--purple)}
+.tag.f{border-color:var(--gold);color:var(--gold)}
+.tag.c{border-color:var(--danger);color:var(--danger)}
+.avs{display:flex;gap:3px;margin-left:auto}
+.av{width:24px;height:24px;display:block;flex:none;background:var(--ink);border:2px solid var(--line)}
+.av svg{display:block;width:100%;height:100%}
+.av.lg{width:48px;height:48px;padding:2px}
+.hero{position:relative;margin-bottom:18px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--ink);overflow:hidden;background:#05101a}
+.scene{display:block;width:100%;height:auto;image-rendering:pixelated}
+.herotxt{position:absolute;left:16px;bottom:10px;right:16px;font-family:var(--font-d);font-size:clamp(7px,1.5vw,11px);color:var(--text);text-shadow:2px 2px 0 #000;letter-spacing:2px}
+.herotxt b{display:block;color:var(--gold);font-weight:400;font-size:clamp(14px,3.4vw,26px);margin-bottom:6px;letter-spacing:1px}
+.chars{display:flex;gap:10px;flex-wrap:wrap}
+.chars label{cursor:pointer}
+.chars input{position:absolute;opacity:0;width:1px;height:1px}
+.chars span{display:block;width:56px;height:56px;padding:2px;background:var(--ink);border:2px solid var(--line)}
+.chars input:checked+span{border-color:var(--cyan);outline:2px solid var(--cyan);outline-offset:1px}
+.chars svg{width:100%;height:100%;display:block}
+.hint{color:var(--mute);font-size:12px;margin:10px 0 0}
+.empty{border:2px dashed var(--line);padding:30px;text-align:center;color:var(--mute)}
+.panel{background:var(--panel);border:2px solid var(--line);padding:16px;box-shadow:4px 4px 0 var(--ink);min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.row{display:flex;gap:10px;align-items:center;min-width:0}
+.rank{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;margin-top:12px}
+.rank .no{font-family:var(--font-d);font-size:10px;color:var(--gold)}
+.rbar{height:12px;background:var(--ink);border:2px solid var(--line);margin-top:4px}
+.rbar i{display:block;height:100%;background:var(--green)}
+.rank:first-of-type .rbar i{background:var(--gold)}
+.big{font-family:var(--font-d);font-size:11px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #28634B66}
+.li:first-child{border-top:0}
+.li .tx{min-width:0;flex:1;overflow-wrap:anywhere}
+.li .tm{font-size:12px;color:var(--mute);white-space:nowrap}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+.plcard{display:flex;flex-direction:column;gap:8px;text-align:left;font-family:var(--font-b);letter-spacing:0;font-size:14px;padding:14px;background:var(--panel);width:100%}
+.trophies{display:flex;gap:4px;flex-wrap:wrap}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;color:var(--mute);font-size:12px}
+.form .chk{display:flex;gap:8px;align-items:center;color:var(--text);font-size:14px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;color:var(--text)}
+.chips label{display:flex;gap:6px;align-items:center;color:var(--text);font-size:13px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches label{cursor:pointer}
+.swatches input{position:absolute;opacity:0;width:1px;height:1px}
+.swatches span{display:block;width:28px;height:28px;border:2px solid var(--ink)}
+.swatches input:checked+span{outline:2px solid var(--text);outline-offset:2px}
+.sect{margin-top:28px}
+.scroll{overflow-x:auto;border:2px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #28634B66;vertical-align:middle}
+th{font-family:var(--font-d);font-size:8px;color:var(--mute);font-weight:400}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+#modal{position:fixed;inset:0;z-index:80;background:#04100fdd;display:none;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#modal.open{display:block}
+.dlg{background:var(--panel);border:2px solid var(--cyan);max-width:560px;margin:5vh auto;padding:18px;box-shadow:6px 6px 0 #000;position:relative}
+.dlg .x{position:absolute;top:10px;right:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pbtn{display:flex;gap:8px;align-items:center;text-align:left;font-family:var(--font-b);font-size:13px;letter-spacing:0;padding:8px}
+.pbtn.on{border-color:var(--cyan);background:#0f5a4a}
+.toasts{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);z-index:120;display:grid;gap:10px;width:min(340px,calc(100vw - 24px))}
+.toast{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--gold);padding:10px;box-shadow:4px 4px 0 #000;animation:pop .35s steps(5)}
+.toast b{display:block;font-family:var(--font-d);font-size:8px;color:var(--gold);margin-bottom:4px;line-height:1.5}
+@keyframes pop{from{transform:translateX(120%)}to{transform:none}}
+.ov{position:fixed;inset:0;z-index:70;background:var(--bg);background-image:radial-gradient(900px 500px at 80% 0,#12352E 0,transparent 70%);display:none;overflow-y:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) 30px max(24px,env(safe-area-inset-left,0px))}
+.ov.open{display:block}
+.ov .hd{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tvgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin-top:20px}
+.tvrow{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;margin-top:16px}
+.tvrow .nm{font-size:clamp(18px,2.4vw,30px);font-weight:700}
+.tvrow .rbar{height:18px}
+.tvrow .no{font-family:var(--font-d);font-size:clamp(14px,2vw,24px);color:var(--gold)}
+.tvrow .big{font-size:clamp(14px,2vw,26px)}
+.tvfeed .li{font-size:clamp(14px,1.6vw,20px)}
+.stage{min-height:70vh;display:grid;place-items:center;text-align:center;gap:18px;align-content:center;max-width:760px;margin:0 auto}
+.stage h2{font-size:clamp(12px,2vw,18px);color:var(--purple)}
+.stage .win{font-family:var(--font-d);font-size:clamp(20px,4.5vw,44px);color:var(--gold);text-shadow:4px 4px 0 #000;line-height:1.4;overflow-wrap:anywhere}
+.stage .ico{width:120px!important;height:120px!important}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:75}
+.pill{display:inline-block;font-family:var(--font-d);font-size:8px;padding:4px 6px;border:2px solid var(--line);color:var(--mute)}
+.pill.ok{border-color:var(--green);color:var(--green)}
+@media (max-width:700px){.tvgrid{grid-template-columns:1fr}.form .two{grid-template-columns:1fr}.brand{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+:root{--divider:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' shape-rendering='crispEdges'%3E%3Crect width='40' height='12' fill='%23081820'/%3E%3Crect x='16' y='4' width='8' height='4' fill='%234EF2CF'/%3E%3Crect x='18' y='2' width='4' height='8' fill='%234EF2CF'/%3E%3Crect x='19' y='4' width='2' height='2' fill='white'/%3E%3C/svg%3E") center/auto 12px no-repeat,repeating-linear-gradient(90deg,#28634B 0 8px,transparent 8px 12px) center/100% 4px no-repeat}
+.sect::before{content:"";display:block;height:12px;margin-bottom:18px;background:var(--divider)}
+.ico.art{image-rendering:auto;object-fit:cover}
+.av img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.chars img{display:block;width:100%;height:100%;object-fit:contain}
+.bannerimg{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;image-rendering:auto;background:#05101a}
+.lv{font-family:var(--font-d);font-size:8px;color:var(--cyan);border:1px solid var(--cyan);padding:2px 4px;white-space:nowrap;display:inline-block}
+.two3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slc{display:block;width:100%;max-width:600px;height:auto;border:2px solid var(--line);background:var(--ink)}
+.assetprev{display:block;max-width:100%;max-height:120px;border:2px solid var(--line);margin-top:8px}
+#foot{margin-top:40px;position:relative;border-top:2px solid var(--line);background:var(--bg);overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+#foot .fl,#foot .fi{display:block;width:100%;height:auto}
+#foot .fl{image-rendering:pixelated}
+.walkers{position:absolute;left:0;right:0;bottom:14%;display:flex;justify-content:space-evenly;pointer-events:none}
+.walkers .av{width:36px;height:36px;border:0!important;background:transparent;animation:bob 1.6s steps(2) infinite}
+.walkers .av:nth-child(2n){animation-delay:.4s}
+.walkers .av:nth-child(3n){animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.walkers .av{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">LAN REALMS<small>ACHIEVEMENTS · QUESTS · GROWTH</small></div>
+      <select id="edsel" aria-label="Editie"></select>
+      <span id="who" class="count"></span><button id="authbtn" class="adm" data-act="auth">Inloggen</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer id="foot" aria-hidden="true"></footer>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="ov" id="tv"></div>
+<div class="ov" id="cer"><canvas id="conf"></canvas><div id="cerin"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+const SUPABASE_URL='https://rmjoaqflldgyfdrefvql.supabase.co';
+const SUPABASE_KEY='sb_publishable_y3euT7XE4nJyDq40JBa1hA_TOrrqbIt';
+if(!window.supabase){document.getElementById('app').innerHTML='<div class="empty">De database-bibliotheek kon niet laden. Controleer je internetverbinding en vernieuw de pagina.</div>';return}
+const safeFetch=(u,o)=>{if(o&&o.headers&&!Array.isArray(o.headers)&&typeof o.headers.forEach==='function'&&Object.getPrototypeOf(o.headers)!==Object.prototype){const h={};o.headers.forEach((v,k)=>{h[k]=v});o=Object.assign({},o,{headers:h})}return fetch(u,o)};
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:safeFetch}});
+const DEFCATS={gaming:'Gaming',eten:'Eten & drinken',slaap:'Slaap & overleven',sociaal:'Sociaal & gek',uitdaging:'Uitdagingen',teamwork:'Teamwork'};
+let CATS={...DEFCATS};
+/* pixel art: icons (10x10) and characters (10x10), rows split by / */
+const PAL={a:'#E4F3EA',b:'#8FB3A3',c:'#64B879',d:'#28634B',e:'#4EF2CF',f:'#B99AFF',g:'#E7BD73',h:'#9a6a35',r:'#FF6B6B',k:'#1d4a52',o:'#FF9E5E',y:'#FFE27A',w:'#ffffff'};
+const ICRAW={
+sword:'........aa/.......aab/......aab./.....aab../....aab.../.g.aab..../..gab...../..hg....../.hh.g...../hh........',
+potion:'...kkkk.../....aa..../....aa..../...cccc.../..cccccc../.cceeeecc./.ceeeeeec./.ceeeeeec./..cceecc../...cccc...',
+chest:'........../.hhhhhhhh./hhhggggghh/hhhhhhhhhh/kkkkggkkkk/hhhhggkhhh/hhhhhhhhhh/hhhhhhhhhh/hhhhhhhhhh/kkkkkkkkkk',
+crystal:'....ee..../...eeaee../..eeaeeee./.eeaeeeeee/eeaeeeeeee/.eeeeeeee./..eeeeee../...eeee.../....ee..../..........',
+book:'.kkkkkkkk./kffffffffk/kfaaffaafk/kffffffffk/kfaaaaaafk/kffffffffk/kfaaaafffk/kffffffffk/kkkkkkkkkk/..........',
+leaf:'.......cc./.....cccc./...ccccdc./..cccccdc./.cccccdcc./.ccccdccc./.cccdcc.../.ccdc...../.cd......./h.........',
+shield:'.kkkkkkkk./kbbbbbbbbk/kbaabbaabk/kbaabbaabk/kbbbbbbbbk/.kbbbbbbk./..kbbbbk../...kbbk.../....kk..../..........',
+crown:'........../g..g..g.g./gg.gg.gg.g/gggggggggg/gggrggeggg/gggggggggg/hhhhhhhhhh/........../........../..........',
+flame:'....o...../....oo..../...ooo.o../..oooooo../..ooyyoo../.ooyyyyoo./.ooyyyyoo./.oooyyooo./..oooooo../...oooo...',
+heart:'........../.rr....rr./rrrr..rrrr/rrrrrrrrrr/rrrrrrrrrr/.rrrrrrrr./..rrrrrr../...rrrr.../....rr..../..........',
+star:'....gg..../....gg..../...gggg.../gggggggggg/.gggggggg./..gggggg../..gggggg../.ggg..ggg./.gg....gg./..........',
+skull:'..aaaaaa../.aaaaaaaa./aaaaaaaaaa/akkaaaakka/akkaaaakka/aaaaakaaaa/.aaaaaaaa./..aakkaa../..akakak../..........',
+key:'..gggg..../.gg..gg.../.g....g.../.gg..gg.../..gggg..../...g....../...gg...../...g....../...gg...../..........',
+trophy:'gggggggggg/g.gggggg.g/g.gggggg.g/.gggggggg./..gggggg../...gggg.../....gg..../....gg..../..hhhhhh../.hhhhhhhh.',
+pizza:'oooooooooo/oyyyyyyyyo/.oyrryyyo./.oyyyyryo./..oyyyyo../..oyryyo../...oyyo.../...oyro.../....oo..../....o.....',
+controller:'........../.kkkkkkkk./kbbbbbbbbk/kbabbbbrbk/kaaabbrbrk/kbabbbbrbk/kbbbbbbbbk/kbbk..kbbk/.kk....kk./..........',
+mug:'...a.a..../..a.a...../.aaaaaaa../.ahhhhha.a/.ahhhhhaaa/.ahhhhha.a/..ahhhha../..aaaaaa../........../..........',
+moon:'...aaaa.../..aaaa..../.aaaa...../.aaaa...../.aaaa...../.aaaa...../.aaaaa..../..aaaaaa../...aaaa.../..........',
+bolt:'.....yy.../....yy..../...yy...../..yyyyyy../....yy..../...yy...../..yy....../..y......./........../..........',
+ghost:'..aaaaaa../.aaaaaaaa./aaaaaaaaaa/aakkaakkaa/aakkaakkaa/aaaaaaaaaa/aaaaaaaaaa/aaaaaaaaaa/aa.aaaa.aa/a...aa...a',
+tool:'.bb...bb../bbb...bbb./bbbbbbbbb./.bbbbbbb../...hh...../...hh...../...hh...../...hh...../...hh...../...hh.....',
+banana:'........../......hh../.....yyy../....yyyy../...yyyyy../..yyyyyy../.yyyyyy.../yyyyyy..../yyyy....../..........',
+cookie:'..oooooo../.oooooooo./oohoooohoo/oooooooooo/ooohooooho/oooooohooo/oohooooooo/.oooohoooo/..oooooo../..........',
+mic:'...bbbb.../..baaabb../..baaabb../..bbbbbb../...bbbb.../....hh..../....hh..../....hh..../....hh..../...hhhh...',
+clock:'..aaaaaa../.aaaaaaaa./aaaakaaaaa/aaaakaaaaa/aaaakkkaaa/aaaaaaaaaa/aaaaaaaaaa/.aaaaaaaa./..aaaaaa../..........',
+dice:'kkkkkkkkkk/kaaaaaaaak/kaakaaakak/kaaaaaaaak/kaaaakaaak/kaaaaaaaak/kakaaakaak/kaaaaaaaak/kkkkkkkkkk/..........'
+};
+const ICL={sword:'Zwaard',potion:'Drankje',chest:'Schatkist',crystal:'Kristal',book:'Boek',leaf:'Blad',shield:'Schild',crown:'Kroon',flame:'Vlam',heart:'Hart',star:'Ster',skull:'Schedel',key:'Sleutel',trophy:'Trofee',pizza:'Pizza',controller:'Controller',mug:'Mok',moon:'Maan',bolt:'Bliksem',ghost:'Spook',tool:'Gereedschap',banana:'Banaan',cookie:'Koekje',mic:'Microfoon',clock:'Klok',dice:'Dobbelsteen'};
+const CHRAW=[
+'...1111.../..111111../.11111111./.11ssss11./.1skssks1./.1ssssss1./.11sssss1./..11ss11../...1111.../.22111122.',
+'....11..../...1111.../...1111.../..111111../.11111111./1111111111/..ssssss../..sksskss./..ssssss../..hhhhhh..',
+'...1111.../..bbbbbb../.bbbbbbbb./.bkkkkkkb./.bssssssb./.bsksskssb/.bssssssb./..bssssb../..bbbbbb../.11bbbb11.',
+'........../c........c/cc.cccc.cc/.cccccccc./.cckcckcc./.cccccccc./..cwcwcc../...cccc.../..111111../.11111111.'
+];
+const ICONS={},CH=CHRAW.map(s=>s.split('/'));
+Object.keys(ICRAW).forEach(k=>ICONS[k]=ICRAW[k].split('/'));
+function sprite(map,pal){let c='';map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const k=row[x];if(k!=='.'&&pal[k])c+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[k]}"/>`}});return c}
+const ICSVG={};Object.keys(ICONS).forEach(k=>ICSVG[k]=sprite(ICONS[k],PAL));
+const LVRAW=[
+'........../........../.cc...cc../cccc.cccc./.cccdccc../..ccdcc.../....h...../....h...../...hhh..../..hhhhhh..',
+'....cc..../...cccc.../..ccdccc../..cccccc../...cdcc.../....hh..../....hh..../....hh..../...hhhh.../..hhhhhh..',
+'....dd..../...dddd.../..dddddd../.dddddddd./dddddddddd/.hhhhhhhh./.hhkkhyyh./.hhkkhyyh./.hhkkhhhh./.hhhhhhhh.',
+'....e...../....ee..../..dddddd../.dddddddd./dddddddddd/.bbbbbbbb./.bbyybyyb./.bbyybyyb./.bbbkkbbb./.bbbkkbbb.',
+'..cccccc../.cccdcccc./cccccdcccc/ccdcccccdc/.cccccccc./..cccdcc../...hhhh.../...hhhh.../..hhhhhh../.hhhhhhhh.',
+'....gg..../...gggg.../..gggggg../.bbbbbbbb./.bebbbbeb./.bebbbbeb./.bbbeebbb./.bbeeeebb./bbbeeeebbb/bbbbbbbbbb',
+'.a..ee..a./..eeceee../.eecceeee./eeeceeceee/.eeeeeeee./..eecee.../....hh..../....hh..../...hhhh.../..hhhhhh..',
+'.g..gg..g./.gg.gg.gg./.bb.bb.bb./.bbbbbbbb./.bybbbbyb./.bbbkkbbb./.bbbkkbbb./aaaaaaaaaa/.aaaaaaaa./..aaaaaa..']
+const LVSVG=LVRAW.map(r=>sprite(r.split('/'),PAL));
+const LEVELS=[[0,'Zaadje'],[40,'Scheutje'],[100,'Houten Hut'],[180,'Gildehuis'],[280,'Oude Eik'],[400,'Elfenhal'],[550,'Lichtende Boom'],[750,'Hemelburcht']];
+const LVCOL=['#64B879','#64B879','#4EF2CF','#4EF2CF','#B99AFF','#B99AFF','#E7BD73','#E7BD73'];
+let ART={banner:'',footer:'',divider:'',chars:[],levels:[]};
+const life=pid=>S.unlocks.filter(u=>u.p===pid&&ach(u.a)).reduce((t,u)=>t+ach(u.a).pts,0);
+function levelOf(pts){let n=0;LEVELS.forEach((l,i)=>{if(pts>=l[0])n=i});const nx=LEVELS[n+1];return{n:n+1,name:LEVELS[n][1],next:nx?nx[0]:null,pct:nx?Math.round((pts-LEVELS[n][0])/(nx[0]-LEVELS[n][0])*100):100}}
+function lvlIcon(n,px){px=px||40;const u=ART.levels[n-1],col=LVCOL[n-1];
+  return u?`<img class="ico art" style="width:${px}px;height:${px}px;padding:2px;border-color:${col}" src="${u}" alt="">`:`<svg class="ico" viewBox="0 0 10 10" shape-rendering="crispEdges" style="width:${px}px;height:${px}px;padding:2px;border-color:${col}" aria-hidden="true">${LVSVG[n-1]}</svg>`}
+const lvTag=pid=>{const L=levelOf(life(pid));return`<span class="row" style="gap:6px;display:inline-flex">${lvlIcon(L.n,24)}<span class="lv">LV ${L.n}</span></span>`};
+const lvPanel=pid=>{const pts=life(pid),L=levelOf(pts);return`<div class="row" style="margin-top:12px;gap:12px">${lvlIcon(L.n,56)}<div style="flex:1;min-width:0"><div><span class="lv">LV ${L.n}</span> <b>${L.name}</b></div><div class="rbar"><i style="width:${L.pct}%;background:var(--cyan)"></i></div><div class="count">${pts} punten${L.next!=null?' · nog '+(L.next-pts)+' tot level '+(L.n+1):' · hoogste level'}</div></div></div>`};
+const STYLE_P=`Pixel art in the style of the attached 'Pixel Realms' reference. 16-bit fantasy game look, crisp hard pixel edges, no anti-aliasing, no blur, chunky 32x32-style pixels. Limited palette: deep teal-black #081820, forest greens #12352E #28634B #64B879, glowing cyan #4EF2CF, magic purple #B99AFF, warm gold #E7BD73. Dark outlines, soft pixel shading, tiny sparkles, enchanted night-forest and elven guild mood. No text, no letters, no watermark, no UI frames.`;
+const ASSETS={
+ banner:{t:'Banner',sub:'Breed beeld (3:1). Komt bovenaan elke pagina en in de TV-modus.',p:STYLE_P+` Create a wide panoramic banner, aspect ratio 3:1 (for example 1536x512). Scene: an enchanted night forest with an elven guild hall with glowing yellow windows, a waterfall, a wooden bridge over a stream, a big full moon, stars, fireflies, glowing cyan mushrooms and a glowing rune portal. Keep the left side calmer and darker because a title will be placed on top, and keep the bottom quarter darker for readability. No text.`},
+ chars:{t:'Personages',sub:'8 personages in één afbeelding (4 kolommen, 2 rijen). Spelers kiezen er één in hun profiel.',p:STYLE_P+` Create ONE image with a grid of 4 columns x 2 rows = 8 different fantasy hero characters, equal square cells, each character full body, front-facing, centered, same size and same pixel scale, on a flat solid #081820 background, with empty space around each character. No borders, no grid lines, no text. Characters left to right, top to bottom: 1 forest ranger with green hood and bow, 2 purple mage with staff, 3 armored knight with shield, 4 sneaky rogue with cyan scarf, 5 bard with a lute, 6 cleric with glowing gold staff, 7 druid with leaf crown, 8 goblin tinkerer. Every character wears a small gaming headset around the neck or on the head, as a joke.`},
+ levels:{t:'Level-badges',sub:'8 badges in één afbeelding (4 kolommen, 2 rijen), van level 1 tot 8.',p:STYLE_P+` ONE image with a grid of 4 columns x 2 rows = 8 progression badges, equal square cells, each object centered on a flat solid #081820 background, no text, no borders, empty margin around each. Left to right, top to bottom, growing in grandeur: 1 tiny seedling in soil, 2 young tree, 3 small wooden hut, 4 guild house with cyan banner, 5 ancient oak tree, 6 elven hall with glowing arch, 7 luminous glowing tree with cyan leaves and sparkles, 8 sky citadel on clouds with gold spires.`},
+ footer:{t:'Footer',sub:'Brede strook (12:1) onderaan elke pagina. De personages van de spelers lopen er overheen.',p:STYLE_P+` A wide, seamlessly tileable horizontal strip, aspect ratio 12:1 (for example 1536x128), forest floor at the bottom: grass tufts, glowing cyan mushrooms, small lanterns, tiny flowers, a few stones. Flat solid #081820 background above the ground line. No characters, no text.`},
+ divider:{t:'Scheidingslijn',sub:'Dunne strook (24:1) tussen secties.',p:STYLE_P+` A thin horizontal decorative divider ornament, aspect ratio 24:1 (for example 1536x64), tileable left and right: a vine with small leaves and a glowing cyan gem in the center, on a flat solid #081820 background.`}
+};
+const SL={ach:{img:null,cols:4,rows:3,m:3},chars:{img:null,cols:4,rows:2,m:3},levels:{img:null,cols:4,rows:2,m:3}};
+let artScope='missing',artBatch=0;
+const heroArt=()=>ART.banner?`<img class="bannerimg" src="${esc(ART.banner)}" alt="">`:`<canvas class="scene" width="192" height="40" aria-hidden="true"></canvas>`;
+const charN=()=>ART.chars.length||CH.length;
+const charArt=(i,col)=>ART.chars.length?`<img src="${esc(ART.chars[i%ART.chars.length])}" alt="">`:`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${sprite(CH[i%CH.length],charPal(col))}</svg>`;
+const shade=(hex,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.substr(i,2),16)*f).toString(16).padStart(2,'0')).join('');
+const charPal=col=>({s:'#F2C79B',k:'#1d4a52',w:'#ffffff',h:'#8a5a2b',b:'#9fb8b0',c:'#64B879','1':col,'2':shade(col,.6)});
+const GUESS=[[/first blood|beaten by a bot|zero hero|dood/i,'skull'],[/eco warrior|underdog|roast|clutch/i,'sword'],[/hydrat|mystery|wings|saus/i,'potion'],[/gouden|loot/i,'chest'],[/plot twist|stille|setup/i,'crystal'],[/tutorial|storyteller|pictionary/i,'book'],[/pacifist|early bird/i,'leaf'],[/friendly fire|tech support|cable|tidy/i,'shield'],[/king|platinum|champion/i,'crown'],[/keukenbrand|rage|hot/i,'flame'],[/hygiene|nickname/i,'heart'],[/star|meme|voice|dad joke/i,'star'],[/pizza|tosti|noodle|midnight|chef/i,'pizza'],[/banaan/i,'banana'],[/snack|sweet/i,'cookie'],[/karaoke/i,'mic'],[/speedrun|zombie|power nap/i,'clock'],[/night|pyjama|snor|nog één/i,'moon'],[/jenga|plank|left-hand|blindfold|hero/i,'trophy'],[/mic check|lag|excuses|backseat/i,'controller'],[/stemmen|jackbox|bluf/i,'dice'],[/trash|setup wizard/i,'tool'],[/energy|wifi|blauwe/i,'bolt'],[/own goal/i,'ghost']];
+const FALL={gaming:['controller','skull','ghost','sword','bolt'],eten:['pizza','cookie','mug','potion','chest'],slaap:['moon','clock','heart','ghost'],sociaal:['mic','star','book','dice'],uitdaging:['trophy','crown','clock','bolt'],teamwork:['tool','shield','key','heart']};
+const RC={green:'#64B879',cyan:'#4EF2CF',purple:'#B99AFF',gold:'#E7BD73'};
+const PCOL=['#64B879','#4EF2CF','#B99AFF','#E7BD73','#FF9E7A','#6FA8FF','#F58AC0'];
+const VIEWS=[['achievements','Achievements'],['games','Spellen'],['score','Score'],['players','Spelers'],['suggest','Voorstellen'],['admin','Beheer'],['artwork','Artwork']];
+const KEY='lanrealms-proto-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- sample data ---------- */
+function seed(){
+  const E=[{id:'e2025',name:'LAN 2025'},{id:'e2026',name:'LAN 2026'}];
+  const G=[['mk','Mario Kart',1,1],['jb','Jackbox Party Pack',1,1],['cs','Counter-Strike 2',1,0],['rl','Rocket League',0,1],['oc','Overcooked',0,0]];
+  const games=G.map(g=>({id:g[0],name:g[1],played:{e2026:!!g[2],e2025:!!g[3]}}));
+  // [naam, omschrijving, punten, categorie, vlaggen(s=geheim,f=alleen eerste), spel]
+  const R=[
+  ['First Blood','Ga als eerste dood in de eerste ronde',10,'gaming'],
+  ['Rage Quit','Leg je controller of muis neer en loop weg (niet gooien)',10,'gaming'],
+  ['Excuses Excuses','Geef de creatiefste smoes na een verlies. De jury beslist',25,'gaming'],
+  ['Lag Was Real','Geef het internet de schuld, en het klopt echt',25,'gaming'],
+  ['Clutch King','Win een potje als laatste overlevende',25,'gaming'],
+  ['Underdog','Versla de beste speler van de groep',25,'gaming'],
+  ['Pacifist Run','Speel een heel potje zonder iemand uit te schakelen',25,'gaming'],
+  ['Friendly Fire','Schakel per ongeluk een teamgenoot uit',10,'gaming'],
+  ['Tutorial Skip','Start een nieuw spel zonder uitleg en win toch',25,'gaming'],
+  ['Backseat Gamer','Geef 5 minuten ongevraagd advies aan iemand anders',10,'gaming'],
+  ['Mic Check','Je microfoon stond aan en iedereen hoorde het',10,'gaming'],
+  ['Beaten by a Bot','Verlies van een computergestuurde tegenstander',10,'gaming'],
+  ['Blauwe Schildslachtoffer','Word vlak voor de finish geraakt door de blauwe schildpad',25,'gaming','','mk'],
+  ['Banaan Baas','Laat drie spelers uitglijden over jouw banaan',25,'gaming','','mk'],
+  ['Zo Grappig Dat Het Pijn Doet','Win een ronde met het absurdste antwoord',25,'gaming','','jb'],
+  ['Stemmenjager','Krijg de meeste stemmen in één ronde',10,'gaming','','jb'],
+  ['Eco Warrior','Win een ronde met alleen een pistool',25,'gaming','','cs'],
+  ['Zero Hero','Ga dood zonder één kill en lach erom',10,'gaming','','cs'],
+  ['Own Goal Legend','Scoor in je eigen doel in de laatste minuut',25,'gaming','','rl'],
+  ['Keukenbrand','Zet de keuken in brand en lever de bestelling toch af',25,'gaming','','oc'],
+  ['Tosti Master','Maak een tosti die iedereen perfect noemt',10,'eten'],
+  ['Pizza Slice Thief','Pak het laatste stuk pizza zonder te vragen',10,'eten'],
+  ['Mystery Flavor','Raad blind een onbekende snoep of chip',25,'eten'],
+  ['Hot Wings Hero','Eet de pittigste saus zonder te klagen',25,'eten'],
+  ['Midnight Snack','Eet na 02:00 nog een volledige maaltijd',10,'eten'],
+  ['Chefs Kiss','Kook voor de groep en iedereen eet zijn bord leeg',25,'eten'],
+  ['Hydrated','Drink op één dag 2 liter water',10,'eten'],
+  ['Noodle Architect','Bouw de mooiste kop noedels met toppings',10,'eten'],
+  ['Night Owl','Ga als laatste naar bed',10,'slaap'],
+  ['Early Bird','Wees als eerste wakker en echt aanspreekbaar',25,'slaap'],
+  ['Power Nap','Val overdag in slaap met je headset nog op',10,'slaap'],
+  ['Zombie Mode','Blijf 24 uur wakker',100,'slaap'],
+  ['Snoring Champion','De groep kiest de luidste snurker',25,'slaap','f'],
+  ['Pyjama Warrior','Blijf de hele dag in pyjama',10,'slaap'],
+  ['Hygiene Hero','Douche elke dag',10,'slaap'],
+  ['Storyteller','Vertel een verhaal waar iedereen 10 seconden om lacht',10,'sociaal'],
+  ['Dad Joke Deluxe','Maak een woordgrap die iedereen laat kreunen',10,'sociaal'],
+  ['Karaoke Star','Zing een heel liedje zonder te stoppen',25,'sociaal'],
+  ['Voice Actor','Speel een bekende filmscène na',25,'sociaal'],
+  ['Meme Lord','Lanceer een meme die de groep een dag blijft quoten',25,'sociaal','f'],
+  ['Nickname Giver','Bedenk een bijnaam die blijft hangen',10,'sociaal'],
+  ['Roast Master','Roast iemand liefdevol, en hij lacht het hardst',25,'sociaal'],
+  ['Plank Challenge','Plank een minuut tijdens een game',25,'uitdaging'],
+  ['Left-Hand Hero','Win een potje met je andere hand',25,'uitdaging'],
+  ['Blindfold Boss','Speel een minigame met een blinddoek',50,'uitdaging'],
+  ['Jenga Surgeon','Haal een blokje uit een hoge toren zonder instorting',25,'uitdaging'],
+  ['Pictionary Pro','Teken iets dat binnen 10 seconden herkend wordt',10,'uitdaging'],
+  ['Speedrunner','Win een potje in minder dan 5 minuten',25,'uitdaging'],
+  ['Cable Management','Werk alle kabels netjes weg',10,'teamwork'],
+  ['Tidy Up','Ruim de tafel op zonder dat iemand het vraagt',10,'teamwork'],
+  ['Tech Support','Los het technische probleem van een ander op',10,'teamwork'],
+  ['Setup Wizard','Verbeter de setup van een ander',25,'teamwork'],
+  ['Trash Hero','Breng de vuilniszak naar buiten',10,'teamwork'],
+  ['Nog Eén Potje','Zeg 10 keer achter elkaar nog één potje',50,'sociaal','s'],
+  ['Stille Winnaar','Laat iemand winnen zonder dat hij het doorheeft',50,'uitdaging','s'],
+  ['Gouden Snack','Vind de verborgen gouden snack van de organisator',50,'eten','sf'],
+  ['Plot Twist','Vertel een verhaal met een onverwacht einde',50,'sociaal','s']
+  ];
+  const achs=R.map((r,i)=>({id:'a'+i,name:r[0],desc:r[1],pts:r[2],cat:r[3],secret:(r[4]||'').includes('s'),first:(r[4]||'').includes('f'),game:r[5]||'',
+    eds:r[5]==='cs'?['e2026']:(i%5===3?['e2026']:['e2025','e2026']),img:''}));
+  const P=[['p1','Kapitein','Organisator en bewaker van de scorekaart','Mario Kart'],['p2','Noodle','Leeft op instant noedels','Overcooked'],['p3','Pixel','Wint altijd bij Jackbox','Jackbox'],['p4','Wolf','Slaapt nooit, snurkt wel','Counter-Strike 2'],['p5','Sasha','Doet alsof ze niet competitief is','Rocket League'],['p6','Bram','Rage quit-specialist','Mario Kart'],['p7','Lotte','Haalt altijd snacks','Overcooked']];
+  const players=P.map((p,i)=>({id:p[0],name:p[1],bio:p[2],fav:p[3],color:PCOL[i]}));
+  const r=rng(11),now=Date.now(),unlocks=[];
+  const playedG=(a,e)=>!a.game||games.find(g=>g.id===a.game).played[e];
+  function fill(e,n,span){
+    const pool=achs.filter(a=>a.eds.includes(e)&&playedG(a,e));let tries=0,c=0;
+    while(c<n&&tries++<400){
+      const a=pool[Math.floor(r()*pool.length)],p=players[Math.floor(r()*players.length)];
+      if(unlocks.some(u=>u.a===a.id&&u.e===e&&(u.p===p.id||a.first)))continue;
+      unlocks.push({a:a.id,p:p.id,e,t:now-Math.floor(r()*span),note:''});c++;
+    }
+  }
+  fill('e2026',38,6*3600e3);fill('e2025',24,370*864e5);
+  return{ed:'e2026',editions:E,cats:Object.entries(DEFCATS).map(([id,name])=>({id,name})),players,achs,games,unlocks,suggestions:[
+    {id:'s1',name:'Wifi Whisperer',desc:'Herstel de wifi zonder iemand te vertellen dat je hem kapot maakte',by:'Wolf',status:'open'},
+    {id:'s2',name:'Snack Diplomaat',desc:'Los een ruzie over het laatste stuk pizza op',by:'Lotte',status:'open'}]};
+}
+function load(){CATS={};return{ed:'',editions:[],cats:[],players:[],achs:[],games:[],unlocks:[],suggestions:[]}}
+function syncCats(){CATS={};S.cats.forEach(c=>CATS[c.id]=c.name)}
+function save(){}
+
+/* ---------- state ---------- */
+let S=load(),admin=false,view='achievements',tab='all',q='',status='all',tvOpen=false,ceOpen=false,ceStep=0,ceSteps=[],pendingDel='',tmpImg=null,exportText='',confirmReset=false,me=null,myPlayer=null,ready=false,hasSecrets=false,loadError='',authMode='login';
+const ownIds=new Set();let rt=null;
+const ach=id=>S.achs.find(a=>a.id===id),pl=id=>S.players.find(p=>p.id===id),gm=id=>S.games.find(g=>g.id===id);
+const ul=(aid,e)=>S.unlocks.filter(u=>u.a===aid&&u.e===(e||S.ed));
+const myUl=pid=>S.unlocks.filter(u=>u.p===pid&&u.e===S.ed&&ach(u.a));
+const score=(pid,e)=>S.unlocks.filter(u=>u.p===pid&&u.e===(e||S.ed)).reduce((s,u)=>s+(ach(u.a)?ach(u.a).pts:0),0);
+const pct=a=>S.players.length?Math.round(ul(a.id).length/S.players.length*100):0;
+const rar=a=>a.pts>=100?'gold':a.pts>=50?'purple':a.pts>=25?'cyan':'green';
+const edName=id=>(S.editions.find(e=>e.id===id)||{}).name||id;
+const edAchs=()=>S.achs.filter(a=>a.eds.includes(S.ed));
+const hiddenSecret=a=>a.secret&&!admin&&!ul(a.id).length;
+const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})};
+
+function iconKey(a){
+  if(a.ic&&ICONS[a.ic])return a.ic;
+  const t=a.name+' '+a.desc;
+  for(const g of GUESS)if(g[0].test(t))return g[1];
+  const f=FALL[a.cat]||Object.keys(ICONS);return f[hash(a.id)%f.length];
+}
+function icon(a,px){
+  px=px||56;const col=RC[rar(a)],pad=px<40?2:4;
+  if(a.img)return`<img class="ico art" style="width:${px}px;height:${px}px;padding:${pad}px;border-color:${col}" src="${esc(a.img)}" alt="">`;
+  return`<svg class="ico" viewBox="0 0 10 10" shape-rendering="crispEdges" style="width:${px}px;height:${px}px;padding:${pad}px;border-color:${col}" aria-hidden="true">${ICSVG[iconKey(a)]}</svg>`;
+}
+function drawScene(cv){
+  const w=cv.width,h=cv.height,x=cv.getContext('2d'),r=rng(42);
+  const R=(a,b,c,d,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),c,d)};
+  for(let y=0;y<h;y++){const t=y/h;R(0,y,w,1,`rgb(${5+13*t|0},${16+37*t|0},${26+20*t|0})`)}
+  for(let i=0;i<50;i++)R(r()*w,r()*h*.55,1,1,r()<.2?'#4EF2CF':'#E4F3EA');
+  const mx=w-30,my=9;
+  for(let dy=-8;dy<=8;dy++)for(let dx=-8;dx<=8;dx++){const d=Math.sqrt(dx*dx+dy*dy);if(d<=5.2)R(mx+dx,my+dy,1,1,(dx===-2&&dy===1)||(dx===2&&dy===-2)?'#d9cf9f':'#F1E9C6');else if(d<=7&&(dx+dy)%2===0)R(mx+dx,my+dy,1,1,'#12352E')}
+  for(let xx=0;xx<w;xx++){const hy=26+Math.sin(xx/9)*2+Math.sin(xx/23)*3;R(xx,hy,1,h-hy,'#0b2420')}
+  const tri=(cx,top,hh,col)=>{for(let i=0;i<hh;i++)R(cx-i,top+i,2*i+1,1,col)};
+  const cb='#0f332b';
+  R(84,16,20,14,cb);for(let i=0;i<5;i++)R(84+i*4,14,2,2,cb);
+  R(90,8,8,8,cb);tri(94,2,6,cb);R(94,0,1,3,cb);R(95,0,2,1,'#E7BD73');
+  R(72,19,9,11,cb);tri(76,13,6,cb);R(107,21,9,9,cb);tri(111,15,6,cb);
+  [[88,20],[94,20],[100,20],[76,23],[111,25],[94,11],[94,24]].forEach(p=>R(p[0],p[1],1,2,'#E7BD73'));
+  R(93,26,3,4,'#05101a');
+  for(let xx=0;xx<w;xx++){const hy=31+Math.sin(xx/7+1)*1.5;R(xx,hy,1,h-hy,'#12352E')}
+  for(let i=0;i<17;i++){
+    const tx=Math.round((i*11.5+r()*6)%w),th=9+Math.floor(r()*7),g=34;
+    for(let k=0;k<th;k++){const wd=1+Math.floor(k*.55);R(tx-Math.floor(wd/2),g-th+k,wd,1,k%4<2?'#1c4d3a':'#28634B')}
+    R(tx,g,1,3,'#3d2a14');
+  }
+  R(0,h-3,w,3,'#0a2a22');
+  for(let i=0;i<14;i++)R(r()*w,19+r()*14,1,1,r()<.65?'#4EF2CF':'#E7BD73');
+}
+const hero=()=>`<div class="hero">${heroArt()}<div class="herotxt"><b>LAN REALMS</b>SMALL PIXELS · GREAT LAN NIGHTS</div></div>`;
+const delBtn=(kind,id)=>`<button class="danger" data-act="delx" data-kind="${kind}" data-id="${id}">${pendingDel===kind+':'+id?'Zeker weten?':'Verwijder'}</button>`;
+async function delX(kind,id){
+  const key=kind+':'+id;
+  if(pendingDel!==key){pendingDel=key;render();return}
+  pendingDel='';
+  try{
+    if(kind==='ach')await run(sb.from('achievements').delete().eq('id',id));
+    else if(kind==='pl')await run(sb.from('players').delete().eq('id',id));
+    else if(kind==='game'){await run(sb.from('games').delete().eq('id',id));if(tab==='g:'+id)tab='all'}
+    else if(kind==='edition'){
+      if(S.editions.length<2){toast(null,'Kan niet','Er moet minstens één editie blijven.');render();return}
+      await run(sb.from('editions').delete().eq('id',id));
+    }
+    else if(kind==='cat'){
+      if(S.cats.length<2){toast(null,'Kan niet','Er moet minstens één categorie blijven.');render();return}
+      const other=S.cats.find(c=>c.id!==id);
+      await run(sb.from('achievements').update({category_id:other.id}).eq('category_id',id));
+      await run(sb.from('categories').delete().eq('id',id));
+      if(tab==='c:'+id)tab='all';
+    }
+    else if(kind==='sug')await run(sb.from('suggestions').delete().eq('id',id));
+  }catch(err){render();return}
+  await reload(true);
+}
+function renameForm(kind,id){
+  const it=({game:S.games,edition:S.editions,cat:S.cats})[kind].find(x=>x.id===id);if(!it)return;
+  openModal(`<h2>Hernoemen</h2><form class="form" data-form="rename" data-kind="${kind}" data-id="${esc(id)}" style="margin-top:14px"><label>Naam<input id="rn" required maxlength="40" value="${esc(it.name)}"></label><button class="pri" type="submit">Opslaan</button></form>`);
+}
+const lockIcon=px=>`<svg class="ico" viewBox="0 0 8 8" shape-rendering="crispEdges" style="width:${px||56}px;height:${px||56}px" aria-hidden="true"><g fill="#28634B"><rect x="3" y="1" width="2" height="1"/><rect x="2" y="2" width="1" height="2"/><rect x="5" y="2" width="1" height="2"/><rect x="1" y="4" width="6" height="3"/></g><rect x="3.5" y="5" width="1" height="1" fill="#081820"/></svg>`;
+const avatar=(p,cls)=>{const i=Math.max(0,S.players.indexOf(p)),sp=p.sp!=null?p.sp:i%charN();
+  return`<span class="av ${cls||''}" style="border-color:${p.color}" title="${esc(p.name)}">${charArt(sp,p.color)}</span>`};
+
+function toast(a,title,sub){
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`${a?(a.html||icon(a,44)):''}<div><b>${esc(title)}</b>${esc(sub)}</div>`;
+  $('#toasts').appendChild(el);setTimeout(()=>el.remove(),4800);
+}
+
+/* ---------- actions ---------- */
+const run=async p=>{const r=await p;if(r&&r.error){toast(null,'Dat lukte niet',r.error.message||'Onbekende fout');throw r.error}return r.data};
+const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'speler';
+
+async function fetchAll(table,order){
+  let out=[],from=0;
+  for(;;){
+    let qb=sb.from(table).select('*').order(order,{ascending:true});if(table==='edition_games')qb=qb.order('game_id');if(table==='edition_achievements')qb=qb.order('achievement_id');if(table==='unlocks'||table==='achievements'||table==='players'||table==='suggestions')qb=qb.order('id');const r=await qb.range(from,from+999);
+    if(r.error)throw r.error;
+    out=out.concat(r.data);
+    if(r.data.length<1000)break;
+    from+=1000;
+  }
+  return out;
+}
+async function fetchSecrets(){
+  const r=await sb.from('achievement_secrets').select('*');
+  if(r.error){hasSecrets=false;return[]}
+  hasSecrets=true;return r.data;
+}
+async function reload(force){
+  try{
+    const cur=S.ed,wasReady=ready;
+    const R=await Promise.all([fetchAll('editions','created_at'),fetchAll('categories','sort'),fetchAll('games','name'),fetchAll('edition_games','edition_id'),fetchAll('achievements','created_at'),fetchAll('edition_achievements','edition_id'),fetchAll('players','created_at'),fetchAll('unlocks','created_at'),fetchAll('suggestions','created_at'),fetchSecrets(),fetchAll('settings','key').catch(()=>[])]);
+    const ed=R[0],ca=R[1],ga=R[2],eg=R[3],ac=R[4],ea=R[5],pp=R[6],un=R[7],su=R[8],se=R[9];setArt(R[10]);
+    const sec={};se.forEach(x=>{sec[x.achievement_id]=x});
+    const cats=ca.map(c=>({id:c.id,name:c.name}));
+    S={ed:cur,editions:ed.map(e=>({id:e.id,name:e.name})),cats,
+      games:ga.map(g=>({id:g.id,name:g.name,played:Object.fromEntries(eg.filter(x=>x.game_id===g.id).map(x=>[x.edition_id,true]))})),
+      achs:ac.map(a=>{const x=sec[a.id];return{id:a.id,name:x?x.name:a.name,desc:x?x.description:(a.description||''),pts:a.points,cat:a.category_id||(cats[0]?cats[0].id:''),secret:!!a.is_secret,first:!!a.first_only,game:a.game_id||'',eds:ea.filter(y=>y.achievement_id===a.id).map(y=>y.edition_id),img:a.image_url||'',ic:a.icon||''}}),
+      players:pp.map(p=>({id:p.id,uid:p.user_id,name:p.name,bio:p.bio||'',fav:p.favorite_game||'',color:p.color||PCOL[0],sp:p.sprite!=null?p.sprite:0})),
+      unlocks:un.map(u=>({id:u.id,a:u.achievement_id,p:u.player_id,e:u.edition_id,t:new Date(u.created_at).getTime(),note:u.note||''})),
+      suggestions:su.map(x=>({id:x.id,name:x.name,desc:x.description||'',by:x.by_name||'',status:x.status==='approved'?'ok':x.status==='rejected'?'no':'open'}))};
+    let want='';try{want=localStorage.getItem('lanrealms-ed')||''}catch(x){}
+    S.ed=S.editions.find(e=>e.id===cur)?cur:(S.editions.find(e=>e.id===want)?want:(S.editions.length?S.editions[S.editions.length-1].id:''));
+    syncCats();
+    myPlayer=me?(S.players.find(p=>p.uid===me.id)||null):null;
+    loadError='';ready=true;
+    const ae=document.activeElement;
+    const typing=ae&&ae.closest&&ae.closest('#app')&&ae.id!=='q'&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if(force||!typing||!wasReady)render();
+    renderTV();
+  }catch(e){
+    loadError='Verbinden met de database lukte niet: '+(e.message||e);ready=true;render();
+  }
+}
+function setArt(rows){
+  const st={};rows.forEach(x=>{st[x.key]=x.value});
+  const js=k=>{try{const v=JSON.parse(st[k]||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+  ART={banner:st.banner||'',footer:st.footer||'',divider:st.divider||'',chars:js('chars'),levels:js('levels')};
+  if(ART.divider)document.documentElement.style.setProperty('--divider','url("'+ART.divider+'") center/auto 100% repeat-x');
+  else document.documentElement.style.removeProperty('--divider');
+}
+function drawGround(cv){
+  const w=cv.width,h=cv.height,x=cv.getContext('2d'),r=rng(7),R=(a,b,cw,ch,col)=>{x.fillStyle=col;x.fillRect(a,b,cw,ch)};
+  R(0,0,w,h,'#081820');R(0,h-8,w,8,'#12352E');R(0,h-8,w,1,'#28634B');R(0,h-3,w,3,'#0a2a22');
+  for(let i=0;i<46;i++){const gx=Math.floor(r()*w);R(gx,h-10,1,2,'#64B879');R(gx+1,h-9,1,1,'#28634B')}
+  for(let i=0;i<7;i++){const mx=8+Math.floor(r()*(w-16)),c=r()<.6?'#4EF2CF':'#B99AFF';R(mx,h-12,3,2,c);R(mx+1,h-10,1,2,'#8FB3A3')}
+  [30,96,162].forEach(px=>{R(px,h-20,1,12,'#3d2a14');R(px-1,h-22,3,3,'#E7BD73');R(px,h-23,1,1,'#ffe9a8')});
+  for(let i=0;i<9;i++)R(Math.floor(r()*w),h-9-Math.floor(r()*2),1,1,r()<.5?'#E7BD73':'#ff9ec0');
+}
+function drawFoot(){
+  const f=$('#foot');if(!f)return;
+  f.innerHTML=(ART.footer?`<img class="fi" src="${esc(ART.footer)}" alt="">`:'<canvas class="fl" width="192" height="24"></canvas>')+`<div class="walkers">${S.players.slice(0,8).map(p=>avatar(p)).join('')}</div>`;
+  const c=f.querySelector('canvas.fl');if(c)drawGround(c);
+}
+function scheduleReload(){clearTimeout(rt);rt=setTimeout(()=>reload(false),400)}
+async function handleSession(sess){
+  me=sess?sess.user:null;admin=false;
+  if(me){const r=await sb.from('admins').select('user_id').eq('user_id',me.id);admin=!!(r.data&&r.data.length)}
+  await reload(true);
+}
+function authModal(msg){
+  const reg=authMode==='register';
+  openModal(`<h2>${reg?'Registreren':'Inloggen'}</h2>
+  <div class="row" style="margin:12px 0"><button class="${reg?'':'pri'}" data-act="authmode" data-v="login">Inloggen</button><button class="${reg?'pri':''}" data-act="authmode" data-v="register">Registreren</button></div>
+  ${msg?`<p class="note" style="color:var(--danger)">${esc(msg)}</p>`:''}
+  <form class="form" data-form="${reg?'register':'login'}">
+  <label>${reg?'Kies je bijnaam':'Bijnaam of e-mailadres'}<input id="a-name" required maxlength="60" autocomplete="username"></label>
+  <label>Wachtwoord<input id="a-pw" type="password" required minlength="6" autocomplete="${reg?'new-password':'current-password'}"></label>
+  ${reg?`<label>Heeft de beheerder je al aangemaakt?<select id="a-claim"><option value="">Nee, maak een nieuw profiel</option>${S.players.filter(p=>!p.uid).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><p class="count">Kies een unieke bijnaam. Het wachtwoord heeft minstens 6 tekens.</p>`:''}
+  <button class="pri" type="submit">${reg?'Account maken':'Inloggen'}</button></form>`);
+}
+async function doLogin(name,pw){
+  const email=name.includes('@')?name:slug(name)+'@lanrealms.app';
+  const r=await sb.auth.signInWithPassword({email,password:pw});
+  if(r.error){authModal(r.error.message==='Invalid login credentials'?'Naam of wachtwoord klopt niet.':r.error.message);return}
+  closeModal();
+}
+async function doRegister(name,pw,claim){
+  const email=slug(name)+'@lanrealms.app';
+  const r=await sb.auth.signUp({email,password:pw});
+  if(r.error){authModal(/registered/i.test(r.error.message)?'Die naam is al in gebruik. Log in of kies een andere naam.':r.error.message);return}
+  if(!r.data.session){authModal('Account gemaakt, maar de e-mailbevestiging staat nog aan in Supabase. Zet Confirm email uit.');return}
+  const uid=r.data.user.id;
+  try{
+    if(claim)await run(sb.from('players').update({user_id:uid}).eq('id',claim));
+    else{const n=S.players.length;await run(sb.from('players').insert({user_id:uid,name:name.trim(),color:PCOL[n%PCOL.length],sprite:n%CH.length}))}
+  }catch(err){}
+  closeModal();await reload(true);
+}
+
+async function toggleUnlock(aid,pid){
+  if(!admin)return;
+  const a=ach(aid),u=S.unlocks.find(x=>x.a===aid&&x.p===pid&&x.e===S.ed),lb=levelOf(life(pid)).n;
+  try{
+    if(u){await run(sb.from('unlocks').delete().eq('id',u.id))}
+    else{
+      if(a.first&&ul(aid).length){toast(null,'Al geclaimd','Dit is een eerste-speler-achievement.');return}
+      const d=await run(sb.from('unlocks').insert({edition_id:S.ed,achievement_id:aid,player_id:pid}).select('id'));
+      if(d&&d[0])ownIds.add(d[0].id);
+      toast(a,'Achievement ontgrendeld!',pl(pid).name+': '+a.name+' (+'+a.pts+')');
+    }
+  }catch(err){return}
+  await reload(true);
+  {const L=levelOf(life(pid));if(L.n>lb)toast({html:lvlIcon(L.n,44)},'LEVEL UP!',pl(pid).name+' is nu level '+L.n+': '+L.name)}
+  if($('#modal').classList.contains('open'))openAch(aid);
+}
+async function saveAch(id,o,eds){
+  const useSec=o.secret&&hasSecrets;
+  const row={name:useSec?'???':o.name,description:useSec?'':o.desc,points:o.pts,category_id:o.cat||null,game_id:o.game||null,is_secret:o.secret,first_only:o.first,icon:o.ic||null,image_url:o.img||null};
+  let aid=id;
+  if(id){await run(sb.from('achievements').update(row).eq('id',id))}
+  else{const d=await run(sb.from('achievements').insert(row).select('id'));aid=d[0].id}
+  if(hasSecrets){
+    if(useSec)await run(sb.from('achievement_secrets').upsert({achievement_id:aid,name:o.name,description:o.desc}));
+    else await run(sb.from('achievement_secrets').delete().eq('achievement_id',aid));
+  }
+  const have=id?(ach(id)?ach(id).eds:[]):[];
+  const add=eds.filter(e=>!have.includes(e)).map(e=>({edition_id:e,achievement_id:aid}));
+  const del=have.filter(e=>!eds.includes(e));
+  if(add.length)await run(sb.from('edition_achievements').insert(add));
+  for(const e of del)await run(sb.from('edition_achievements').delete().eq('edition_id',e).eq('achievement_id',aid));
+}
+async function importLines(text){
+  const rows=[];
+  text.split('\n').forEach(l=>{
+    const p=l.split('|').map(x=>x.trim());if(!p[0])return;
+    const c=S.cats.find(x=>x.name.toLowerCase()===(p[3]||'').toLowerCase())||S.cats[0];
+    rows.push({name:p[0],description:p[1]||'',points:[10,25,50,100].includes(+p[2])?+p[2]:10,category_id:c?c.id:null});
+  });
+  if(!rows.length)return 0;
+  const d=await run(sb.from('achievements').insert(rows).select('id'));
+  await run(sb.from('edition_achievements').insert(d.map(x=>({edition_id:S.ed,achievement_id:x.id}))));
+  return rows.length;
+}
+async function loadSample(){
+  const sd=seed(),gmap={};
+  for(const g of sd.games){
+    const ex=S.games.find(x=>x.name===g.name);
+    if(ex){gmap[g.id]=ex.id;continue}
+    const d=await run(sb.from('games').insert({name:g.name}).select('id'));gmap[g.id]=d[0].id;
+  }
+  const catId=k=>{const c=S.cats.find(x=>x.name===DEFCATS[k]);return c?c.id:(S.cats[0]?S.cats[0].id:null)};
+  const plain=sd.achs.filter(a=>!a.secret),secret=sd.achs.filter(a=>a.secret);
+  const rows=plain.map(a=>({name:a.name,description:a.desc,points:a.pts,category_id:catId(a.cat),game_id:a.game?gmap[a.game]:null,first_only:a.first}));
+  const d=await run(sb.from('achievements').insert(rows).select('id'));
+  await run(sb.from('edition_achievements').insert(d.map(x=>({edition_id:S.ed,achievement_id:x.id}))));
+  for(const a of secret)await saveAch('',{name:a.name,desc:a.desc,pts:a.pts,cat:catId(a.cat),game:'',secret:true,first:a.first,img:'',ic:''},[S.ed]);
+}
+
+function openModal(h){const m=$('#modal');m.innerHTML=`<div class="dlg"><button class="x ghost" data-act="close" aria-label="Sluiten">X</button>${h}</div>`;m.classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open');$('#modal').innerHTML='';tmpImg=null}
+
+function openAch(id){
+  const a=ach(id),u=ul(id),hid=hiddenSecret(a);
+  let h=`<div class="row" style="align-items:flex-start;padding-right:36px">${hid?lockIcon(72):icon(a,72)}<div style="min-width:0"><h2>${hid?'???':esc(a.name)}</h2>
+  <p class="sub">${hid?'Geheime achievement. Je ziet wat het is zodra iemand hem ontgrendelt.':esc(a.desc)}</p>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="pts">+${a.pts} PTS</span><span class="pct">${pct(a)}% van de spelers</span>
+  ${a.secret?'<span class="tag">GEHEIM</span>':''}${a.first?'<span class="tag f">ALLEEN EERSTE</span>':''}${a.game?`<span class="tag">${esc(gm(a.game)?gm(a.game).name:'')}</span>`:''}</div></div></div>`;
+  h+=`<div class="sect"><h3>Behaald door</h3>${u.length?u.sort((x,y)=>x.t-y.t).map(x=>{const p=pl(x.p);return p?`<div class="li">${avatar(p)}<div class="tx">${esc(p.name)}</div><div class="tm">${fmt(x.t)}</div></div>`:''}).join(''):'<p class="sub">Nog niemand.</p>'}</div>`;
+  if(admin){
+    h+=`<div class="sect"><h3>Aanduiden bij speler</h3><p class="sub">Tik om toe te kennen. Tik opnieuw om weer weg te halen.</p><div class="pgrid">`;
+    h+=S.players.map(p=>{const has=u.some(x=>x.p===p.id),locked=a.first&&u.length&&!has;
+      return`<button class="pbtn ${has?'on':''}" data-act="tgl" data-a="${a.id}" data-p="${p.id}" ${locked?'disabled':''}>${avatar(p)}<span>${esc(p.name)}${has?' ✓':''}</span></button>`}).join('');
+    h+=`</div><div class="row" style="margin-top:16px"><button data-act="editach" data-id="${a.id}">Bewerk achievement</button></div></div>`;
+  }
+  openModal(h);
+}
+
+function achForm(id){
+  const a=id?ach(id):{id:'',name:'',desc:'',pts:10,cat:'gaming',secret:false,first:false,game:'',eds:[S.ed],img:''};
+  tmpImg=a.img||'';
+  openModal(`<h2>${id?'Achievement bewerken':'Nieuwe achievement'}</h2>
+  <form class="form" data-form="ach" data-id="${esc(id)}" style="margin-top:14px">
+  <label>Naam<input id="f-name" required maxlength="60" value="${esc(a.name)}"></label>
+  <label>Omschrijving<textarea id="f-desc" maxlength="200">${esc(a.desc)}</textarea></label>
+  <div class="two"><label>Punten<select id="f-pts">${[10,25,50,100].map(n=>`<option ${a.pts===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Categorie<select id="f-cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${a.cat===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
+  <label>Spel (optioneel)<select id="f-game"><option value="">Geen, algemeen</option>${S.games.map(g=>`<option value="${g.id}" ${a.game===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
+  <label>Icoon<select id="f-ic"><option value="">Automatisch</option>${Object.keys(ICL).map(k=>`<option value="${k}" ${a.ic===k?'selected':''}>${ICL[k]}</option>`).join('')}</select></label>
+  <label class="chk"><input type="checkbox" id="f-secret" ${a.secret?'checked':''}>Geheim (spelers zien ???)</label>
+  <label class="chk"><input type="checkbox" id="f-first" ${a.first?'checked':''}>Alleen de eerste speler kan dit halen</label>
+  <div><div class="count" style="margin-bottom:6px">Zit in edities</div><div class="chips">${S.editions.map(e=>`<label><input type="checkbox" class="f-ed" value="${e.id}" ${a.eds.includes(e.id)?'checked':''}>${esc(e.name)}</label>`).join('')}</div></div>
+  <div><div class="count" style="margin-bottom:6px">Artwork (leeg laten voor automatisch pixelicoon)</div>
+  <div class="row"><span id="f-prev">${a.img?`<img class="ico" style="width:56px;height:56px" src="${a.img}" alt="">`:''}</span><input type="file" id="f-img" accept="image/*"><button type="button" class="ghost" data-act="rmimg">Verwijder</button></div></div>
+  <div class="row" style="flex-wrap:wrap"><button class="pri" type="submit">Opslaan</button>
+  ${id?`<button type="button" class="danger" data-act="delach" data-id="${id}">${pendingDel==='ach:'+id?'Zeker weten?':'Verwijderen'}</button>`:''}</div></form>`);
+}
+
+function playerForm(id){
+  const p=id?pl(id):{name:'',bio:'',fav:'',color:PCOL[S.players.length%PCOL.length]};
+  const sp=p.sp!=null?p.sp:(id?Math.max(0,S.players.indexOf(p)):S.players.length)%charN();
+  openModal(`<h2>${id?'Speler bewerken':'Nieuwe speler'}</h2>
+  <p class="sub">Spelers kunnen hun eigen profiel hier aanpassen.</p>
+  <form class="form" data-form="player" data-id="${esc(id||'')}" style="margin-top:14px">
+  <label>Bijnaam<input id="p-name" required maxlength="24" value="${esc(p.name)}"></label>
+  <label>Over mij<input id="p-bio" maxlength="80" value="${esc(p.bio)}"></label>
+  <label>Favoriet spel<input id="p-fav" maxlength="40" value="${esc(p.fav)}"></label>
+  <div><div class="count" style="margin-bottom:6px">Personage</div><div class="chars">${Array.from({length:charN()},(_,i)=>`<label><input type="radio" name="sp" value="${i}" ${sp===i?'checked':''}><span>${charArt(i,p.color)}</span></label>`).join('')}</div></div>
+  <div><div class="count" style="margin-bottom:6px">Kleur</div><div class="swatches">${PCOL.map(c=>`<label><input type="radio" name="pc" value="${c}" ${p.color===c?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div></div>
+  <div class="row" style="flex-wrap:wrap"><button class="pri" type="submit">Opslaan</button>
+  ${id&&admin?`<button type="button" class="danger" data-act="delpl" data-id="${id}">${pendingDel==='pl:'+id?'Zeker weten? Alles van deze speler verdwijnt':'Verwijderen'}</button>`:''}</div></form>`);
+}
+
+function profile(id){
+  const p=pl(id),m=myUl(id).sort((a,b)=>b.t-a.t);
+  openModal(`<div class="row">${avatar(p,'lg')}<div style="min-width:0"><h2>${esc(p.name)}</h2><p class="sub">${esc(p.bio)}</p></div></div>
+  ${lvPanel(id)}<p class="count" style="margin-top:10px">Favoriet spel: ${esc(p.fav||'-')} · ${m.length} trofeeën · ${score(id)} punten</p>
+  <div class="sect">${m.length?m.map(u=>{const a=ach(u.a);return`<div class="li">${icon(a,36)}<div class="tx"><b>${esc(a.name)}</b><div class="count">${esc(a.desc)}</div></div><div class="tm">+${a.pts}</div></div>`}).join(''):'<p class="sub">Nog geen trofeeën deze editie.</p>'}</div>
+  ${(admin||(myPlayer&&myPlayer.id===id))?`<div class="row" style="margin-top:14px"><button data-act="editpl" data-id="${id}">Bewerk</button></div>`:''}`);
+}
+
+/* ---------- views ---------- */
+function vAch(){
+  const tabs=[['all','Alles'],...Object.entries(CATS).map(([k,v])=>['c:'+k,v]),...S.games.filter(g=>g.played[S.ed]).map(g=>['g:'+g.id,g.name])];
+  if(!tabs.some(t=>t[0]===tab))tab='all';
+  let list=edAchs();
+  if(tab.startsWith('c:'))list=list.filter(a=>a.cat===tab.slice(2)&&!a.game);
+  if(tab.startsWith('g:'))list=list.filter(a=>a.game===tab.slice(2));
+  if(tab==='all')list=list.filter(a=>!a.game||(gm(a.game)&&gm(a.game).played[S.ed]));
+  const total=list.length,got=list.filter(a=>ul(a.id).length).length;
+  if(status==='unlocked')list=list.filter(a=>ul(a.id).length);
+  if(status==='locked')list=list.filter(a=>!ul(a.id).length);
+  const s=q.trim().toLowerCase();
+  if(s)list=list.filter(a=>hiddenSecret(a)?false:(a.name+' '+a.desc).toLowerCase().includes(s));
+  const card=a=>{
+    const u=ul(a.id),hid=hiddenSecret(a),claimed=a.first&&u.length,p0=claimed?pl(u[0].p):null;
+    return`<button class="card ${u.length?'':'locked'}" data-act="ach" data-id="${a.id}">${hid?lockIcon(56):icon(a,56)}
+    <span class="meta"><span class="nm">${hid?'???':esc(a.name)}</span><span class="ds">${hid?'Geheime achievement':esc(a.desc)}</span>
+    <span class="ft"><span class="pts">+${a.pts}</span><span class="pct">${pct(a)}%</span>${a.first?`<span class="tag f">${claimed&&p0?'GECLAIMD: '+esc(p0.name):'ALLEEN EERSTE'}</span>`:''}${a.secret&&admin?'<span class="tag">GEHEIM</span>':''}
+    <span class="avs">${u.slice(0,5).map(x=>pl(x.p)?avatar(pl(x.p)):'').join('')}</span></span></span></button>`};
+  return`<h1>Achievements</h1><p class="sub">${esc(edName(S.ed))}. ${admin?'Tik op een achievement om hem aan een speler te geven.':'Tik op een achievement voor details.'}</p>
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" class="${t[0]===tab?'on':''} ${t[0][0]==='g'?'game':''}" data-act="tab" data-v="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
+  <div class="tools"><input id="q" type="search" placeholder="Zoek op naam of omschrijving" value="${esc(q)}" aria-label="Zoeken">
+  <select id="st" aria-label="Filter"><option value="all" ${status==='all'?'selected':''}>Alle</option><option value="unlocked" ${status==='unlocked'?'selected':''}>Behaald</option><option value="locked" ${status==='locked'?'selected':''}>Nog niet behaald</option></select>
+  <span class="count">${got} van ${total} behaald</span></div>
+  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:'<div class="empty">Geen achievements gevonden.</div>'}`;
+}
+
+function vGames(){
+  return`<h1>Spellen</h1><p class="sub">Vink een spel aan als gespeeld. Het krijgt dan een eigen tab bij de achievements.</p>
+  ${admin?`<form class="row" data-form="game" style="margin-top:14px;flex-wrap:wrap"><input id="g-name" required maxlength="40" placeholder="Nieuw spel" style="flex:1 1 200px"><button class="pri" type="submit">Spel toevoegen</button></form>`:''}
+  <div class="grid" style="margin-top:16px">${S.games.map(g=>{const on=!!g.played[S.ed],n=S.achs.filter(a=>a.game===g.id&&a.eds.includes(S.ed)).length;
+    return`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="overflow-wrap:anywhere">${esc(g.name)}</h3><span class="pill ${on?'ok':''}">${on?'GESPEELD':'NOG NIET'}</span></div>
+    <p class="count" style="margin:8px 0 12px">${n} spel-achievements in ${esc(edName(S.ed))}</p>
+    <div class="row" style="flex-wrap:wrap">${admin?`<button data-act="toggame" data-id="${g.id}" class="${on?'':'pri'}">${on?'Markeer als niet gespeeld':'Markeer als gespeeld'}</button>`:''}
+    ${on?`<button data-act="gotogame" data-id="${g.id}">Bekijk tab</button>`:''}
+    ${admin?`<button data-act="renm" data-kind="game" data-id="${g.id}">Hernoem</button>${delBtn('game',g.id)}`:''}</div></div>`}).join('')}</div>
+  ${admin?'<p class="hint">Verwijder je een spel, dan blijven de achievements ervan bestaan als algemene achievements.</p>':''}`;
+}
+
+function board(){return S.players.map(p=>({p,s:score(p.id),n:myUl(p.id).length})).sort((a,b)=>b.s-a.s||b.n-a.n)}
+function feed(n){return S.unlocks.filter(u=>u.e===S.ed&&ach(u.a)&&pl(u.p)).sort((a,b)=>b.t-a.t).slice(0,n)}
+function feedHtml(n){const f=feed(n);return f.length?f.map(u=>{const a=ach(u.a),p=pl(u.p);return`<div class="li">${icon(a,36)}<div class="tx"><b>${esc(p.name)}</b> haalde <b>${hiddenSecret(a)?'???':esc(a.name)}</b></div><div class="tm">${fmt(u.t)}</div></div>`}).join(''):'<p class="sub">Nog geen activiteit.</p>'}
+function bars(rows){const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="rank"><span class="no"></span><div style="min-width:0"><div style="overflow-wrap:anywhere">${esc(r.l)}</div><div class="rbar"><i style="width:${r.v/mx*100}%"></i></div></div><span class="big">${r.v}</span></div>`).join('')}
+
+function vScore(){
+  const b=board(),mx=Math.max(1,b[0]?b[0].s:1);
+  const all=edAchs().map(a=>({a,n:ul(a.id).length}));
+  const most=[...all].filter(x=>x.n).sort((x,y)=>y.n-x.n).slice(0,5);
+  const rare=[...all].filter(x=>x.n).sort((x,y)=>x.n-y.n||y.a.pts-x.a.pts).slice(0,5);
+  const never=all.filter(x=>!x.n).length;
+  const list=(rows)=>rows.map(x=>`<div class="li">${icon(x.a,36)}<div class="tx">${hiddenSecret(x.a)?'???':esc(x.a.name)}</div><div class="tm">${Math.round(x.n/S.players.length*100)}% (${x.n}x)</div></div>`).join('')||'<p class="sub">Nog niets behaald.</p>';
+  const cats=Object.entries(CATS).map(([k,l])=>({l,v:S.unlocks.filter(u=>u.e===S.ed&&ach(u.a)&&ach(u.a).cat===k&&!ach(u.a).game).length}));
+  const gms=S.games.filter(g=>g.played[S.ed]).map(g=>({l:g.name,v:S.unlocks.filter(u=>u.e===S.ed&&ach(u.a)&&ach(u.a).game===g.id).length}));
+  return`<h1>Score</h1><p class="sub">${esc(edName(S.ed))}</p>
+  <div class="cols"><div class="panel"><h2>Ranglijst</h2>${b.map((r,i)=>`<div class="rank"><span class="no">${i+1}</span><div style="min-width:0"><div class="row">${avatar(r.p)}<b style="overflow-wrap:anywhere">${esc(r.p.name)}</b><span class="lv">LV ${levelOf(life(r.p.id)).n}</span><span class="count">${r.n} trofeeën</span></div><div class="rbar"><i style="width:${r.s/mx*100}%"></i></div></div><span class="big">${r.s}</span></div>`).join('')}</div>
+  <div class="panel"><h2>Laatste activiteit</h2><div style="margin-top:8px">${feedHtml(8)}</div></div></div>
+  <div class="cols"><div class="panel"><h2>Meest behaald</h2><div style="margin-top:8px">${list(most)}</div></div>
+  <div class="panel"><h2>Zeldzaamst</h2><div style="margin-top:8px">${list(rare)}</div><p class="count" style="margin-top:10px">${never} achievements nog door niemand behaald.</p></div></div>
+  <div class="cols"><div class="panel"><h2>Per categorie</h2>${bars(cats)}</div><div class="panel"><h2>Per spel</h2>${gms.length?bars(gms):'<p class="sub">Nog geen spellen gespeeld.</p>'}</div></div>
+  <div class="sect"><h2>Levels</h2><p class="sub">Je level groeit met al je punten, over alle edities heen.</p><div class="panel" style="margin-top:12px">${LEVELS.map((l,i)=>`<div class="li">${lvlIcon(i+1,40)}<div class="tx"><b>${l[1]}</b> <span class="count">vanaf ${l[0]} punten</span></div><div class="avs" style="margin-left:0">${S.players.filter(p=>levelOf(life(p.id)).n===i+1).map(p=>avatar(p)).join('')}</div></div>`).join('')}</div></div>
+  ${S.editions.length>1?`<div class="sect"><h2>Edities vergeleken</h2><div class="scroll" style="margin-top:12px"><table><tr><th>Speler</th>${S.editions.map(e=>`<th class="num">${esc(e.name)}</th>`).join('')}</tr>${S.players.map(p=>`<tr><td>${esc(p.name)}</td>${S.editions.map(e=>`<td class="num">${score(p.id,e.id)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <p class="count" style="margin-top:8px">Terugkerende achievements zijn dezelfde in elke editie, dus je ziet wie ze elk jaar haalt.</p></div>`:''}`;
+}
+
+function vPlayers(){
+  return`<h1>Spelers</h1><p class="sub">Tik op een speler voor het profiel en alle trofeeën.</p>
+  ${admin?'<div class="row" style="margin-top:12px"><button class="pri" data-act="editpl" data-id="">Speler toevoegen</button></div>':''}
+  <div class="plgrid">${S.players.map(p=>{const m=myUl(p.id);return`<button class="card plcard" data-act="pl" data-id="${p.id}"><div class="row">${avatar(p,'lg')}<div style="min-width:0"><b style="font-size:16px;overflow-wrap:anywhere">${esc(p.name)}</b><div class="count">${score(p.id)} punten · ${m.length} trofeeën</div><div class="row" style="margin-top:4px">${lvTag(p.id)}<span class="count">${levelOf(life(p.id)).name}</span></div></div></div>
+  <div class="ds">${esc(p.bio)}</div><div class="trophies">${m.slice(0,10).map(u=>icon(ach(u.a),26)).join('')}</div></button>`}).join('')}</div>`;
+}
+
+function vSuggest(){
+  const open=S.suggestions.filter(s=>s.status==='open'),done=S.suggestions.filter(s=>s.status!=='open');
+  return`<h1>Voorstellen</h1><p class="sub">Heb je een idee voor een achievement? Stuur het in. De beheerder keurt het goed.</p>
+  <div class="cols">${me?`<div class="panel"><h2>Nieuw voorstel</h2><form class="form" data-form="suggest" style="margin-top:12px"><label>Naam<input id="s-name" required maxlength="60"></label><label>Wat moet je doen?<textarea id="s-desc" required maxlength="200"></textarea></label><button class="pri" type="submit">Voorstel indienen</button></form></div>`:`<div class="panel"><h2>Nieuw voorstel</h2><p class="sub">Log in om een voorstel in te dienen.</p><button class="pri" data-act="auth" style="margin-top:12px">Inloggen</button></div>`}
+  <div class="panel"><h2>Wachten op goedkeuring</h2>${open.length?open.map(s=>`<div class="li"><div class="tx"><b>${esc(s.name)}</b><div class="count">${esc(s.desc)} (van ${esc(s.by)})</div></div>${admin?`<button class="pri" data-act="approve" data-id="${s.id}">Goed</button><button class="danger" data-act="reject" data-id="${s.id}">Nee</button>${delBtn('sug',s.id)}`:''}</div>`).join(''):'<p class="sub">Geen openstaande voorstellen.</p>'}
+  ${done.length?`<h3 style="margin-top:18px">Behandeld</h3>${done.map(s=>`<div class="li"><div class="tx">${esc(s.name)}</div><span class="pill ${s.status==='ok'?'ok':''}">${s.status==='ok'?'GOEDGEKEURD':'AFGEWEZEN'}</span>${admin?delBtn('sug',s.id):''}</div>`).join('')}`:''}</div></div>`;
+}
+
+function vAdmin(){
+  if(!admin)return`<h1>Beheer</h1><div class="empty" style="margin-top:16px">Alleen de beheerder kan hier aanpassen. Log rechtsboven in als beheerder.</div>`;
+  return`<h1>Beheer</h1><p class="sub">Spelers, achievements, edities en data.</p>
+  <div class="sect"><h2>Spelers</h2><div class="panel" style="margin-top:12px">${S.players.map(p=>`<div class="li">${avatar(p)}<div class="tx"><b>${esc(p.name)}</b><div class="count">${esc(p.bio)}</div></div><button data-act="editpl" data-id="${p.id}">Bewerk</button>${delBtn('pl',p.id)}</div>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="pri" data-act="editpl" data-id="">Speler toevoegen</button></div>
+  <p class="count" style="margin-top:10px">Spelers registreren zich zelf via Inloggen rechtsboven. Maak je hier alvast een speler aan, dan kan die persoon bij het registreren dat profiel kiezen.</p></div></div>
+  <div class="sect"><h2>Achievements</h2><div class="row" style="margin:12px 0;flex-wrap:wrap"><button class="pri" data-act="editach" data-id="">Nieuwe achievement</button></div>
+  <div class="scroll"><table><tr><th></th><th>Naam</th><th>Categorie</th><th class="num">Punten</th><th>Info</th><th></th></tr>${S.achs.map(a=>`<tr><td>${icon(a,32)}</td><td>${esc(a.name)}</td><td>${esc(CATS[a.cat])}${a.game&&gm(a.game)?' · '+esc(gm(a.game).name):''}</td><td class="num">${a.pts}</td><td>${a.secret?'<span class="tag">GEHEIM</span> ':''}${a.first?'<span class="tag f">EERSTE</span> ':''}<span class="count">${a.eds.map(edName).join(', ')}</span></td><td><div class="row"><button data-act="editach" data-id="${a.id}">Bewerk</button>${delBtn('ach',a.id)}</div></td></tr>`).join('')}</table></div>
+  <div class="panel" style="margin-top:14px"><h3>Lijst plakken</h3><p class="sub">Eén achievement per regel: naam | omschrijving | punten | categorie. Punten en categorie mogen leeg blijven.</p>
+  <form class="form" data-form="import" style="margin-top:10px"><textarea id="imp" placeholder="Wifi Whisperer | Herstel de wifi | 25 | teamwork"></textarea><button class="pri" type="submit">Toevoegen aan ${esc(edName(S.ed))}</button></form></div></div>
+  <div class="sect"><h2>Spellen</h2><div class="panel" style="margin-top:12px">${S.games.map(g=>`<div class="li"><div class="tx"><b>${esc(g.name)}</b> ${g.played[S.ed]?'<span class="pill ok">GESPEELD</span>':''}</div><button data-act="renm" data-kind="game" data-id="${g.id}">Hernoem</button>${delBtn('game',g.id)}</div>`).join('')||'<p class="sub">Nog geen spellen.</p>'}
+  <form class="row" data-form="game" style="margin-top:12px;flex-wrap:wrap"><input id="g-name" required maxlength="40" placeholder="Nieuw spel" style="flex:1 1 200px"><button class="pri" type="submit">Spel toevoegen</button></form>
+  <p class="hint">Verwijder je een spel, dan blijven de achievements ervan bestaan als algemene achievements.</p></div></div>
+  <div class="sect"><h2>Categorieën</h2><div class="panel" style="margin-top:12px">${S.cats.map(c=>`<div class="li"><div class="tx"><b>${esc(c.name)}</b> <span class="count">${S.achs.filter(a=>a.cat===c.id).length} achievements</span></div><button data-act="renm" data-kind="cat" data-id="${c.id}">Hernoem</button>${delBtn('cat',c.id)}</div>`).join('')}
+  <form class="row" data-form="cat" style="margin-top:12px;flex-wrap:wrap"><input id="c-name" required maxlength="30" placeholder="Nieuwe categorie" style="flex:1 1 200px"><button class="pri" type="submit">Categorie toevoegen</button></form>
+  <p class="hint">Verwijder je een categorie, dan gaan de achievements naar de eerste categorie in de lijst.</p></div></div>
+  <div class="sect"><h2>Edities</h2><div class="panel" style="margin-top:12px">${S.editions.map(e=>`<div class="li"><div class="tx"><b>${esc(e.name)}</b>${e.id===S.ed?' <span class="pill ok">ACTIEF</span>':''} <span class="count">${S.achs.filter(a=>a.eds.includes(e.id)).length} achievements</span></div><button data-act="renm" data-kind="edition" data-id="${e.id}">Hernoem</button>${delBtn('edition',e.id)}</div>`).join('')}
+  <p class="hint">Een editie verwijderen wist ook alle behaalde achievements van die editie.</p>
+  <form class="row" data-form="edition" style="margin-top:14px;flex-wrap:wrap"><input id="e-name" required maxlength="30" placeholder="Bijvoorbeeld LAN 2027" style="flex:1 1 180px"><label class="row count"><input type="checkbox" id="e-copy" checked>Neem alle achievements over</label><button class="pri" type="submit">Nieuwe editie</button></form></div></div>
+  <div class="sect"><h2>Data</h2><div class="panel" style="margin-top:12px"><div class="row" style="flex-wrap:wrap"><button data-act="export">Toon back-up</button><button class="${confirmReset?'danger':''}" data-act="sample">${confirmReset?'Zeker? Voorbeeld-achievements toevoegen':'Voorbeeld-achievements toevoegen'}</button></div>
+  ${exportText?`<textarea id="exp" readonly style="margin-top:12px;min-height:140px">${esc(exportText)}</textarea><div class="row" style="margin-top:8px"><button data-act="copyexp">Kopieer</button></div>`:''}</div></div>`;
+}
+
+/* ---------- artwork ---------- */
+const loadImg=file=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Afbeelding kon niet gelezen worden'));im.src=fr.result};fr.onerror=()=>rej(new Error('Bestand kon niet gelezen worden'));fr.readAsDataURL(file)});
+const artList=()=>S.achs.filter(a=>artScope==='all'||!a.img);
+const artIds=()=>artList().slice(artBatch*12,artBatch*12+12);
+function achPrompt(list){
+  const rows=Math.max(1,Math.ceil(list.length/4));
+  return STYLE_P+` Create ONE image with a grid of 4 columns x ${rows} rows (${list.length} items), equal square cells, each icon centered on a flat solid #081820 background with empty margin around it, no borders, no grid lines, no frames, no text. Each icon is a game achievement badge: one clear, funny, recognizable object or symbol, readable at small size. The descriptions are in Dutch. Left to right, top to bottom:\n`+list.map((a,i)=>`${i+1}. ${a.name} (${a.desc})`).join('\n');
+}
+const promptBox=(id,text)=>`<textarea id="${id}" readonly style="min-height:150px">${esc(text)}</textarea><div class="row" style="margin-top:8px"><button data-act="copyp" data-id="${id}">Kopieer prompt</button></div>`;
+function slicerHtml(key,n,hint){
+  const s=SL[key];
+  return`<div style="margin-top:16px"><h3>Plaatje inlezen</h3><p class="hint" style="margin:6px 0 10px">${hint}</p><div class="form">
+  <label>Afbeelding van Copilot<input type="file" accept="image/*" data-slfile="${key}"></label>
+  <div class="two3"><label>Kolommen<input type="number" min="1" max="8" value="${s.cols}" data-slin="${key}" data-f="cols"></label><label>Rijen<input type="number" min="1" max="8" value="${s.rows}" data-slin="${key}" data-f="rows"></label><label>Marge %<input type="number" min="0" max="30" value="${s.m}" data-slin="${key}" data-f="m"></label></div>
+  <canvas class="slc" data-slc="${key}" width="600" height="10"></canvas>
+  <div class="row" style="flex-wrap:wrap"><button class="pri" data-act="slsave" data-key="${key}" ${s.img?'':'disabled'}>Opslaan (${n} afbeeldingen)</button></div></div></div>`;
+}
+function assetBlock(key,current,resetLabel){
+  const A=ASSETS[key];
+  return`<div class="sect"><h2>${A.t}</h2><p class="sub">${A.sub}</p><div class="panel" style="margin-top:12px">
+  <p class="count" style="margin-bottom:8px">Nu: ${current?'eigen artwork actief':'standaard pixelart'}</p>${promptBox('pr-'+key,A.p)}</div></div>`;
+}
+function vArt(){
+  if(!admin)return`<h1>Artwork</h1><div class="empty" style="margin-top:16px">Alleen de beheerder kan artwork beheren.</div>`;
+  const list=artList(),pages=Math.max(1,Math.ceil(list.length/12));if(artBatch>=pages)artBatch=pages-1;
+  const ids=artIds(),withArt=S.achs.filter(a=>a.img).length;
+  if(!SL.ach.touched)SL.ach.rows=Math.max(1,Math.ceil(ids.length/SL.ach.cols));
+  const single=(key,cur)=>`<div class="sect"><h2>${ASSETS[key].t}</h2><p class="sub">${ASSETS[key].sub}</p><div class="panel" style="margin-top:12px"><p class="count" style="margin-bottom:8px">Nu: ${cur?'eigen artwork actief':'standaard pixelart'}</p>${promptBox('pr-'+key,ASSETS[key].p)}
+    <div class="form" style="margin-top:14px"><label>Afbeelding uploaden<input type="file" accept="image/*" data-assetfile="${key}"></label></div>
+    ${cur?`${key==='banner'||key==='footer'||key==='divider'?`<img class="assetprev" src="${esc(cur)}" alt="">`:''}<div class="row" style="margin-top:10px"><button class="danger" data-act="assetdel" data-key="${key}">Terug naar standaard</button></div>`:''}</div></div>`;
+  const multi=(key,cur,n,hint)=>`<div class="sect"><h2>${ASSETS[key].t}</h2><p class="sub">${ASSETS[key].sub}</p><div class="panel" style="margin-top:12px"><p class="count" style="margin-bottom:8px">Nu: ${cur.length?'eigen artwork actief ('+cur.length+')':'standaard pixelart'}</p>${promptBox('pr-'+key,ASSETS[key].p)}${slicerHtml(key,n,hint)}
+    ${cur.length?`<div class="row" style="margin-top:10px;flex-wrap:wrap">${cur.slice(0,8).map(u=>`<img class="ico art" style="width:48px;height:48px;padding:2px" src="${esc(u)}" alt="">`).join('')}<button class="danger" data-act="assetdel" data-key="${key}">Terug naar standaard</button></div>`:''}</div></div>`;
+  return`<h1>Artwork</h1><p class="sub">Maak de afbeeldingen in Copilot met de prompts hieronder en lees ze hier in. Alles wat je niet vervangt blijft de standaard pixelart.</p>
+  <div class="sect"><h2>Stijlprompt</h2><p class="sub">Zet deze altijd vooraan en voeg je moodboard toe als referentie. Elke prompt hieronder bevat hem al.</p><div class="panel" style="margin-top:12px">${promptBox('pr-style',STYLE_P)}</div></div>
+  <div class="sect"><h2>Achievement-iconen</h2><p class="sub">${withArt} van ${S.achs.length} achievements hebben eigen artwork. Werk per batch van 12: kopieer de prompt, maak de afbeelding in Copilot en lees hem hieronder in.</p>
+  <div class="panel" style="margin-top:12px"><div class="row" style="flex-wrap:wrap;margin-bottom:12px"><select id="art-scope" aria-label="Welke achievements"><option value="missing" ${artScope==='missing'?'selected':''}>Alleen zonder artwork</option><option value="all" ${artScope==='all'?'selected':''}>Alle achievements</option></select>
+  <button data-act="artbatch" data-d="-1" ${artBatch<=0?'disabled':''}>Vorige</button><span class="count">Batch ${artBatch+1} van ${pages}</span><button data-act="artbatch" data-d="1" ${artBatch>=pages-1?'disabled':''}>Volgende</button></div>
+  ${ids.length?`<div style="margin-bottom:12px">${ids.map((a,i)=>`<div class="li">${icon(a,32)}<div class="tx"><b>${i+1}. ${esc(a.name)}</b> <span class="count">${esc(a.desc)}</span></div></div>`).join('')}</div>${promptBox('pr-ach',achPrompt(ids))}${slicerHtml('ach',ids.length,'De afbeeldingen worden in volgorde (links naar rechts, boven naar onder) aan de nummers hierboven gekoppeld. Pas kolommen, rijen en marge aan tot de groene vakjes netjes om de iconen vallen.')}`:'<div class="empty">Alle achievements hebben al eigen artwork.</div>'}</div></div>
+  ${multi('chars',ART.chars,Math.min(SL.chars.cols*SL.chars.rows,12),'De personages worden van links naar rechts, boven naar onder genummerd. Spelers kiezen er één in hun profiel.')}
+  ${multi('levels',ART.levels,Math.min(SL.levels.cols*SL.levels.rows,8),'Badge 1 hoort bij level 1, badge 8 bij level 8.')}
+  ${single('banner',ART.banner)}${single('footer',ART.footer)}${single('divider',ART.divider)}`;
+}
+function slDraw(key){
+  const cv=document.querySelector('canvas[data-slc="'+key+'"]');if(!cv)return;const s=SL[key],x=cv.getContext('2d');
+  if(!s.img){cv.height=10;return}
+  cv.width=600;cv.height=Math.max(10,Math.round(s.img.height*600/s.img.width));x.drawImage(s.img,0,0,cv.width,cv.height);
+  const cw=cv.width/s.cols,ch=cv.height/s.rows,m=s.m/100;x.lineWidth=2;x.font='bold 16px sans-serif';
+  for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++){
+    const rx=c*cw+cw*m,ry=r*ch+ch*m,rw=cw*(1-2*m),rh=ch*(1-2*m);
+    x.strokeStyle='#4EF2CF';x.strokeRect(rx,ry,rw,rh);x.fillStyle='#E7BD73';x.fillText(String(r*s.cols+c+1),rx+5,ry+18);
+  }
+}
+function cropCell(s,i,size){
+  return new Promise(res=>{
+    const W=s.img.width,H=s.img.height,cw=W/s.cols,ch=H/s.rows,c=i%s.cols,r=Math.floor(i/s.cols),m=s.m/100;
+    let sx=c*cw+cw*m,sy=r*ch+ch*m;const sw=cw*(1-2*m),sh=ch*(1-2*m),side=Math.min(sw,sh);sx+=(sw-side)/2;sy+=(sh-side)/2;
+    const cv=document.createElement('canvas');cv.width=cv.height=size;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(s.img,sx,sy,side,side,0,0,size,size);cv.toBlob(b=>res(b),'image/png');
+  });
+}
+async function uploadBlob(path,blob){
+  const r=await sb.storage.from('art').upload(path,blob,{upsert:true,contentType:'image/png'});
+  if(r.error)throw r.error;
+  return sb.storage.from('art').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+}
+async function slSave(key){
+  const s=SL[key];if(!s.img||!admin)return;
+  const targets=key==='ach'?artIds():Array.from({length:Math.min(s.cols*s.rows,key==='levels'?8:12)},(_,i)=>i);
+  const total=Math.min(s.cols*s.rows,targets.length);
+  toast(null,'Bezig','Uploaden van '+total+' afbeeldingen...');
+  const urls=[];
+  try{
+    for(let i=0;i<total;i++){
+      const blob=await cropCell(s,i,key==='ach'?128:192);
+      if(key==='ach'){
+        const url=await uploadBlob('ach/'+targets[i].id+'.png',blob);
+        await run(sb.from('achievements').update({image_url:url}).eq('id',targets[i].id));
+      }else urls.push(await uploadBlob(key+'/'+i+'.png',blob));
+    }
+    if(key!=='ach')await run(sb.from('settings').upsert({key:key,value:JSON.stringify(urls)}));
+  }catch(err){toast(null,'Opslaan mislukt',(err&&err.message)||'Controleer of supabase-artwork.sql is uitgevoerd.');return}
+  s.img=null;s.touched=false;await reload(true);toast(null,'Klaar',total+' afbeeldingen opgeslagen.');
+}
+async function assetFile(key,file){
+  if(!file||!admin)return;
+  try{
+    const im=await loadImg(file),sc=Math.min(1,1600/im.width),cv=document.createElement('canvas');
+    cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const url=await uploadBlob('site/'+key+'.png',blob);
+    await run(sb.from('settings').upsert({key:key,value:url}));
+  }catch(err){toast(null,'Opslaan mislukt',(err&&err.message)||'Controleer of supabase-artwork.sql is uitgevoerd.');return}
+  await reload(true);toast(null,'Opgeslagen',ASSETS[key].t+' is bijgewerkt.');
+}
+async function slFile(key,file){
+  if(!file)return;
+  try{SL[key].img=await loadImg(file)}catch(err){toast(null,'Mislukt',err.message);return}
+  slDraw(key);const b=document.querySelector('button[data-act="slsave"][data-key="'+key+'"]');if(b)b.disabled=false;
+}
+
+const VIEWFN={artwork:vArt,achievements:vAch,games:vGames,score:vScore,players:vPlayers,suggest:vSuggest,admin:vAdmin};
+function render(){
+  if(!ready){$('#app').innerHTML=hero()+'<div class="empty">Laden...</div>';document.querySelectorAll('#app canvas.scene').forEach(drawScene);return}
+  if(!admin&&(view==='admin'||view==='artwork'))view='achievements';
+  const ae=document.activeElement,keep=ae&&ae.id==='q'?ae.selectionStart:null;
+  $('#edsel').innerHTML=S.editions.map(e=>`<option value="${e.id}" ${e.id===S.ed?'selected':''}>${esc(e.name)}</option>`).join('');
+  $('#nav').innerHTML=VIEWS.filter(v=>!['admin','artwork'].includes(v[0])||admin).map(v=>`<button class="${v[0]===view?'on':''}" data-act="nav" data-v="${v[0]}">${v[1]}</button>`).join('')+'<button data-act="tv">TV-modus</button><button data-act="cer">Ceremonie</button>'+(myPlayer?'<button data-act="myprof">Mijn profiel</button>':'');
+  const b=$('#authbtn');b.textContent=me?'Uitloggen':'Inloggen';$('#who').textContent=me?(admin?'Beheerder':(myPlayer?myPlayer.name:'Ingelogd')):'';b.classList.toggle('on',admin);
+  const note=loadError?`<div class="note"><span>${esc(loadError)}</span></div>`:'';
+  $('#app').innerHTML=hero()+note+VIEWFN[view]();
+  document.querySelectorAll('#app canvas.scene').forEach(drawScene);
+  drawFoot();if(view==='artwork')['ach','chars','levels'].forEach(slDraw);
+  const qi=$('#q');if(qi&&keep!==null){qi.focus();qi.setSelectionRange(keep,keep)}
+}
+let noteHidden=false;
+
+/* ---------- TV + ceremony ---------- */
+function renderTV(){
+  if(!tvOpen)return;
+  const b=board(),mx=Math.max(1,b[0]?b[0].s:1);
+  const rare=edAchs().map(a=>({a,n:ul(a.id).length})).filter(x=>x.n).sort((x,y)=>x.n-y.n||y.a.pts-x.a.pts)[0];
+  $('#tv').innerHTML=`<div class="wrap" style="max-width:1400px;padding:0"><div class="hd"><div><h1>LAN REALMS</h1><p class="sub">${esc(edName(S.ed))}</p></div><div class="row"><button data-act="fs">Volledig scherm</button><button data-act="closeov">Sluiten</button></div></div>
+  <div class="hero" style="margin:16px 0 0">${heroArt()}</div>
+  <div class="tvgrid"><div class="panel"><h2>Ranglijst</h2>${b.map((r,i)=>`<div class="tvrow"><span class="no">${i+1}</span><div style="min-width:0"><div class="nm" style="overflow-wrap:anywhere">${esc(r.p.name)} <span class="lv">LV ${levelOf(life(r.p.id)).n}</span> <span class="count">${r.n} trofeeën</span></div><div class="rbar"><i style="width:${r.s/mx*100}%"></i></div></div><span class="big">${r.s}</span></div>`).join('')}</div>
+  <div style="display:grid;gap:24px;align-content:start"><div class="panel tvfeed"><h2>Laatste unlocks</h2><div style="margin-top:8px">${feedHtml(7)}</div></div>
+  ${rare?`<div class="panel"><h2>Zeldzaamste tot nu toe</h2><div class="li" style="margin-top:8px">${icon(rare.a,56)}<div class="tx"><b style="font-size:18px">${hiddenSecret(rare.a)?'???':esc(rare.a.name)}</b><div class="count">${rare.n}x behaald</div></div></div></div>`:''}</div></div></div>`;
+  document.querySelectorAll('#tv canvas.scene').forEach(drawScene);
+}
+function buildCeremony(){
+  const b=board(),un=S.unlocks.filter(u=>u.e===S.ed&&ach(u.a)&&pl(u.p)),steps=[];
+  const rare=edAchs().map(a=>({a,n:ul(a.id).length})).filter(x=>x.n).sort((x,y)=>x.n-y.n||y.a.pts-x.a.pts)[0];
+  const first=[...un].sort((x,y)=>x.t-y.t)[0];
+  const eten=S.players.map(p=>({p,n:un.filter(u=>u.p===p.id&&ach(u.a).cat==='eten').length})).sort((x,y)=>y.n-x.n)[0];
+  const last=[...b].reverse()[0];
+  steps.push({h:'De ceremonie begint',w:esc(edName(S.ed)),s:'Zes vrienden, een berg snacks en '+un.length+' ontgrendelde achievements.'});
+  if(first)steps.push({h:'Eerste bloed',w:esc(pl(first.p).name),s:'Pakte als eerste een achievement: '+esc(ach(first.a).name),a:ach(first.a)});
+  if(rare)steps.push({h:'Zeldzaamste achievement',w:esc(rare.a.name),s:'Slechts '+rare.n+' speler(s) haalden dit',a:rare.a});
+  if(eten&&eten.n)steps.push({h:'Beste eter',w:esc(eten.p.name),s:eten.n+' eten-achievements gehaald'});
+  if(last&&b.length>3)steps.push({h:'Troostprijs',w:esc(last.p.name),s:'Minste punten, maar de beste sfeer ('+last.s+' punten)'});
+  [2,1,0].forEach(i=>{if(b[i])steps.push({h:['Eerste plaats','Tweede plaats','Derde plaats'][i],w:esc(b[i].p.name),s:b[i].s+' punten · '+b[i].n+' trofeeën',win:i===0})});
+  return steps;
+}
+function renderCer(){
+  if(!ceOpen)return;
+  const st=ceSteps[ceStep],lastStep=ceStep>=ceSteps.length-1;
+  $('#cerin').innerHTML=`<div class="wrap" style="max-width:1000px;padding:0"><div class="hd"><h1>CEREMONIE</h1><button data-act="closeov">Sluiten</button></div>
+  <div class="hero" style="margin:16px 0 0">${heroArt()}</div>
+  <div class="stage"><h2>${esc(st.h)}</h2>${st.a?icon(st.a,120):''}<div class="win">${st.w}</div><p class="sub" style="font-size:16px">${st.s}</p>
+  <div class="row">${ceStep>0?'<button data-act="prev">Vorige</button>':''}${lastStep?'<button class="gold" data-act="again">Opnieuw</button>':'<button class="pri" data-act="next">Volgende</button>'}</div></div></div>`;
+  document.querySelectorAll('#cer canvas.scene').forEach(drawScene);
+  if(st.win)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('#conf'),x=c.getContext('2d'),cols=Object.values(RC);c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:150},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vy:2+Math.random()*4,vx:-1+Math.random()*2,s:6+Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));
+  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)});if(++f<280&&ceOpen)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* ---------- routing + events ---------- */
+function route(){
+  const h=location.hash.slice(1);
+  tvOpen=h==='tv';ceOpen=h==='cer';
+  if(VIEWFN[h])view=h;
+  $('#tv').classList.toggle('open',tvOpen);$('#cer').classList.toggle('open',ceOpen);
+  if(ceOpen){ceSteps=buildCeremony();ceStep=0}
+  render();renderTV();renderCer();
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+
+function resize(file,cb){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+    const s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2;x.drawImage(im,sx,sy,s,s,0,0,64,64);cb(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file);
+}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t){if(e.target.id==='modal')closeModal();return}
+  const d=t.dataset;if(!d.act.startsWith('del'))pendingDel='';
+  switch(d.act){
+    case'nav':go(d.v);break;
+    case'copyp':{const el=document.getElementById(d.id);if(el){el.select();if(navigator.clipboard)navigator.clipboard.writeText(el.value).then(()=>toast(null,'Gekopieerd','De prompt staat op je klembord.'),()=>{})}break}
+    case'artbatch':artBatch=Math.max(0,artBatch+(+d.d));SL.ach.img=null;SL.ach.touched=false;render();break;
+    case'slsave':await slSave(d.key);break;
+    case'assetdel':if(admin){try{await run(sb.from('settings').delete().eq('key',d.key))}catch(err){break}await reload(true)}break;
+    case'tv':go('tv');break;
+    case'cer':go('cer');break;
+    case'closeov':go(view);break;
+    case'auth':if(me){await sb.auth.signOut()}else{authMode='login';authModal()}break;
+    case'authmode':authMode=d.v;authModal();break;
+    case'myprof':if(myPlayer)playerForm(myPlayer.id);break;
+    case'tab':tab=d.v;render();break;
+    case'ach':openAch(d.id);break;
+    case'tgl':await toggleUnlock(d.a,d.p);break;
+    case'close':closeModal();break;
+    case'editach':if(admin){pendingDel='';achForm(d.id)}break;
+    case'delach':if(!admin)break;if(pendingDel==='ach:'+d.id){await delX('ach',d.id);closeModal()}else{pendingDel='ach:'+d.id;achForm(d.id)}break;
+    case'rmimg':tmpImg='';$('#f-prev').innerHTML='';break;
+    case'editpl':if(admin||(myPlayer&&d.id&&d.id===myPlayer.id)){pendingDel='';playerForm(d.id)}break;
+    case'delpl':if(!admin)break;if(pendingDel==='pl:'+d.id){await delX('pl',d.id);closeModal()}else{pendingDel='pl:'+d.id;playerForm(d.id)}break;
+    case'pl':profile(d.id);break;
+    case'renm':if(admin)renameForm(d.kind,d.id);break;
+    case'delx':if(admin)await delX(d.kind,d.id);break;
+    case'toggame':if(admin){
+      const g=gm(d.id),on=!!g.played[S.ed];
+      try{if(on)await run(sb.from('edition_games').delete().eq('edition_id',S.ed).eq('game_id',g.id));else await run(sb.from('edition_games').insert({edition_id:S.ed,game_id:g.id}))}catch(err){break}
+      await reload(true);if(!on)toast(null,'Nieuwe tab',g.name+' staat nu bij de achievements.');
+    }break;
+    case'gotogame':tab='g:'+d.id;go('achievements');break;
+    case'approve':if(admin){
+      const sg=S.suggestions.find(x=>x.id===d.id);
+      try{
+        const c=S.cats.find(x=>/sociaal/i.test(x.name))||S.cats[0]||{};
+        await saveAch('',{name:sg.name,desc:sg.desc,pts:10,cat:c.id||'',game:'',secret:false,first:false,img:'',ic:''},[S.ed]);
+        await run(sb.from('suggestions').update({status:'approved'}).eq('id',sg.id));
+      }catch(err){break}
+      await reload(true);toast(null,'Goedgekeurd','Toegevoegd met 10 punten. Pas punten aan in Beheer.');
+    }break;
+    case'reject':if(admin){try{await run(sb.from('suggestions').update({status:'rejected'}).eq('id',d.id))}catch(err){break}await reload(true)}break;
+    case'export':exportText=JSON.stringify(S);render();break;
+    case'copyexp':{const el=$('#exp');if(el){el.select();if(navigator.clipboard)navigator.clipboard.writeText(el.value).then(()=>toast(null,'Gekopieerd','Back-up staat op je klembord.'),()=>{})}break}
+    case'sample':if(admin){
+      if(confirmReset){confirmReset=false;try{await loadSample()}catch(err){render();break}await reload(true);toast(null,'Klaar','Voorbeeld-achievements toegevoegd.')}
+      else{confirmReset=true;render()}
+    }break;
+    case'fs':{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}break;
+    case'next':ceStep++;renderCer();break;
+    case'prev':ceStep--;renderCer();break;
+    case'again':ceStep=0;renderCer();break;
+  }
+});
+document.addEventListener('change',e=>{
+  const dd=e.target.dataset||{};
+  if(dd.slfile){slFile(dd.slfile,e.target.files[0]);return}
+  if(dd.assetfile){assetFile(dd.assetfile,e.target.files[0]);e.target.value='';return}
+  if(e.target.id==='art-scope'){artScope=e.target.value;artBatch=0;SL.ach.img=null;SL.ach.touched=false;render();return}
+  if(e.target.id==='edsel'){S.ed=e.target.value;try{localStorage.setItem('lanrealms-ed',S.ed)}catch(x){}render();renderTV()}
+  if(e.target.id==='st'){status=e.target.value;render()}
+  if(e.target.id==='f-img'&&e.target.files[0])resize(e.target.files[0],u=>{tmpImg=u;$('#f-prev').innerHTML=`<img class="ico" style="width:56px;height:56px" src="${u}" alt="">`});
+});
+document.addEventListener('input',e=>{
+  const dd=e.target.dataset||{};
+  if(dd.slin){const mn=+e.target.min||0,mx=+e.target.max||99;SL[dd.slin][dd.f]=Math.max(mn,Math.min(mx,+e.target.value||mn));if(dd.f==='rows')SL[dd.slin].touched=true;slDraw(dd.slin);return}
+  if(e.target.id==='q'){q=e.target.value;render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else if(tvOpen||ceOpen)go(view)}});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const k=f.dataset.form,v=id=>($('#'+id)||{}).value;
+  if(k==='login'){await doLogin(v('a-name').trim(),v('a-pw'));return}
+  if(k==='register'){await doRegister(v('a-name').trim(),v('a-pw'),v('a-claim')||'');return}
+  if(k==='suggest'){
+    if(!me)return;
+    try{await run(sb.from('suggestions').insert({name:v('s-name').trim(),description:v('s-desc').trim(),by_name:myPlayer?myPlayer.name:'',user_id:me.id}))}catch(err){return}
+    await reload(true);toast(null,'Voorstel ingediend','De beheerder bekijkt het.');return;
+  }
+  if(k==='player'){
+    const id=f.dataset.id;
+    if(!(admin||(myPlayer&&id&&id===myPlayer.id)))return;
+    const c=(document.querySelector('input[name=pc]:checked')||{}).value||PCOL[0];
+    const row={name:v('p-name').trim(),bio:v('p-bio').trim(),favorite_game:v('p-fav').trim(),color:c,sprite:+((document.querySelector('input[name=sp]:checked')||{}).value||0)};
+    try{if(id)await run(sb.from('players').update(row).eq('id',id));else await run(sb.from('players').insert(row))}catch(err){return}
+    closeModal();await reload(true);return;
+  }
+  if(!admin)return;
+  try{
+    if(k==='ach'){
+      const id=f.dataset.id,eds=[...document.querySelectorAll('.f-ed:checked')].map(x=>x.value);
+      await saveAch(id,{name:v('f-name').trim(),desc:v('f-desc').trim(),pts:+v('f-pts'),cat:v('f-cat'),game:v('f-game'),secret:$('#f-secret').checked,first:$('#f-first').checked,img:tmpImg||'',ic:v('f-ic')},eds.length?eds:[S.ed]);
+      closeModal();await reload(true);return;
+    }
+    if(k==='game'){const n=v('g-name').trim();if(n){await run(sb.from('games').insert({name:n}));await reload(true)}return}
+    if(k==='cat'){const n=v('c-name').trim();if(n){await run(sb.from('categories').insert({name:n,sort:S.cats.length+1}));await reload(true)}return}
+    if(k==='rename'){
+      const tb=({game:'games',edition:'editions',cat:'categories'})[f.dataset.kind];
+      await run(sb.from(tb).update({name:v('rn').trim()}).eq('id',f.dataset.id));
+      closeModal();await reload(true);return;
+    }
+    if(k==='edition'){
+      const n=v('e-name').trim();if(!n)return;
+      const d=await run(sb.from('editions').insert({name:n}).select('id'));const id=d[0].id;
+      if($('#e-copy').checked&&S.achs.length)await run(sb.from('edition_achievements').insert(S.achs.map(a=>({edition_id:id,achievement_id:a.id}))));
+      S.ed=id;try{localStorage.setItem('lanrealms-ed',id)}catch(x){}
+      await reload(true);return;
+    }
+    if(k==='import'){
+      const n=await importLines(v('imp'));
+      await reload(true);toast(null,'Geïmporteerd',n+' achievements toegevoegd.');
+    }
+  }catch(err){}
+});
+window.addEventListener('hashchange',route);
+setInterval(()=>{if(tvOpen)renderTV()},5000);
+setInterval(()=>{if(ready&&!document.hidden)reload(false)},30000);
+sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='TOKEN_REFRESHED')return;setTimeout(()=>handleSession(sess),0)});
+setTimeout(()=>{if(!ready)handleSession(null)},4000);
+sb.channel('lanrealms')
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'unlocks'},async p=>{
+    const n=p.new,lb=levelOf(life(n.player_id)).n;await reload(false);
+    if(!ready||ownIds.has(n.id))return;
+    const a=ach(n.achievement_id),pp=pl(n.player_id);
+    if(a&&pp&&n.edition_id===S.ed)toast(a,'Achievement ontgrendeld!',pp.name+': '+(hiddenSecret(a)?'???':a.name));
+    if(pp){const L=levelOf(life(n.player_id));if(L.n>lb)toast({html:lvlIcon(L.n,44)},'LEVEL UP!',pp.name+' is nu level '+L.n+': '+L.name)}
+  })
+  .on('postgres_changes',{event:'*',schema:'public'},()=>scheduleReload())
+  .subscribe();
+route();
+})();
+</script>
+</body>
+</html>

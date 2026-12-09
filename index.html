@@ -246,7 +246,7 @@ img.gscene{image-rendering:auto}
 <header class="top">
   <div class="wrap">
     <div class="bar">
-      <div class="brand">LAN REALMS<small>ACHIEVEMENTS · QUESTS · GROWTH</small></div>
+      <div class="brand">LAN REALMS<small>ACHIEVEMENTS</small></div>
       <select id="edsel" aria-label="Editie"></select>
       <span id="who" class="count"></span><button id="authbtn" class="adm" data-act="auth">Inloggen</button><button id="lockbtn" class="adm" data-act="lock">Slot</button>
     </div>
@@ -521,7 +521,7 @@ function drawScene(cv){
   R(0,h-3,w,3,'#0a2a22');
   for(let i=0;i<14;i++)R(r()*w,19+r()*14,1,1,r()<.65?'#4EF2CF':'#E7BD73');
 }
-const hero=()=>`<div class="hero">${heroArt()}<div class="herotxt"><b>LAN REALMS</b>SMALL PIXELS · GREAT LAN NIGHTS</div></div>`;
+const hero=()=>`<div class="hero">${heroArt()}<div class="herotxt"><b>LAN REALMS</b></div></div>`;
 const delBtn=(kind,id)=>`<button class="danger" data-act="delx" data-kind="${kind}" data-id="${id}">${pendingDel===kind+':'+id?'Zeker weten?':'Verwijder'}</button>`;
 async function delX(kind,id){
   const key=kind+':'+id;
@@ -717,7 +717,7 @@ function drawGate(cv){
 }
 function renderGate(){
   const g=$('#gate');if(!g)return;
-  g.innerHTML=`<div class="gw"><div><h1>LAN REALMS</h1><p class="sub" style="letter-spacing:2px">SMALL PIXELS · GREAT LAN NIGHTS</p></div>
+  g.innerHTML=`<div class="gw"><div><h1>LAN REALMS</h1></div>
   ${ART.gate?`<img class="gscene" src="${esc(ART.gate)}" alt="">`:'<canvas class="gscene" width="192" height="108" aria-hidden="true"></canvas>'}
   <form class="gform" data-form="gate"><label class="count" for="g-code">De poort opent alleen voor wie de toegangscode kent</label>
   <input id="g-code" type="password" required autocomplete="current-password" placeholder="Toegangscode" aria-label="Toegangscode">
@@ -810,16 +810,32 @@ async function saveAch(id,o,eds){
   for(const e of del)await run(sb.from('edition_achievements').delete().eq('edition_id',e).eq('achievement_id',aid));
 }
 async function importLines(text){
-  const rows=[];
+  const items=[];
   text.split('\n').forEach(l=>{
     const p=l.split('|').map(x=>x.trim());if(!p[0])return;
     const c=S.cats.find(x=>x.name.toLowerCase()===(p[3]||'').toLowerCase())||S.cats[0];
-    rows.push({name:p[0],description:p[1]||'',points:[10,25,50,100].includes(+p[2])?+p[2]:10,category_id:c?c.id:null});
+    const fl=(p[5]||'').toLowerCase();
+    items.push({name:p[0],desc:p[1]||'',pts:[10,25,50,100].includes(+p[2])?+p[2]:10,cat:c?c.id:null,gname:p[4]||'',secret:fl.includes('s'),first:fl.includes('f')});
   });
-  if(!rows.length)return 0;
-  const d=await run(sb.from('achievements').insert(rows).select('id'));
-  await run(sb.from('edition_achievements').insert(d.map(x=>({edition_id:S.ed,achievement_id:x.id}))));
-  return rows.length;
+  if(!items.length)return 0;
+  const gid={};
+  for(const it of items){
+    if(!it.gname)continue;const k=it.gname.toLowerCase();
+    if(gid[k]===undefined){
+      const ex=S.games.find(x=>x.name.toLowerCase()===k);
+      if(ex)gid[k]=ex.id;
+      else{const d=await run(sb.from('games').insert({name:it.gname}).select('id'));gid[k]=d[0].id}
+    }
+  }
+  const gOf=it=>it.gname?gid[it.gname.toLowerCase()]:null;
+  const plain=items.filter(i=>!i.secret),sec=items.filter(i=>i.secret);
+  if(plain.length){
+    const rows=plain.map(i=>({name:i.name,description:i.desc,points:i.pts,category_id:i.cat,game_id:gOf(i)||null,first_only:i.first}));
+    const d=await run(sb.from('achievements').insert(rows).select('id'));
+    await run(sb.from('edition_achievements').insert(d.map(x=>({edition_id:S.ed,achievement_id:x.id}))));
+  }
+  for(const i of sec)await saveAch('',{name:i.name,desc:i.desc,pts:i.pts,cat:i.cat,game:gOf(i)||'',secret:true,first:i.first,img:'',ic:''},[S.ed]);
+  return items.length;
 }
 async function loadSample(){
   const sd=seed(),gmap={};
@@ -986,7 +1002,7 @@ function vAdmin(){
   <div class="sect"><h2>Achievements</h2><div class="row" style="margin:12px 0;flex-wrap:wrap"><button class="pri" data-act="editach" data-id="">Nieuwe achievement</button></div>
   <div class="scroll"><table><tr><th></th><th>Naam</th><th>Categorie</th><th class="num">Punten</th><th>Info</th><th></th></tr>${S.achs.map(a=>`<tr><td>${icon(a,32)}</td><td>${esc(a.name)}</td><td>${esc(CATS[a.cat])}${a.game&&gm(a.game)?' · '+esc(gm(a.game).name):''}</td><td class="num">${a.pts}</td><td>${a.secret?'<span class="tag">GEHEIM</span> ':''}${a.first?'<span class="tag f">EERSTE</span> ':''}<span class="count">${a.eds.map(edName).join(', ')}</span></td><td><div class="row"><button data-act="editach" data-id="${a.id}">Bewerk</button>${delBtn('ach',a.id)}</div></td></tr>`).join('')}</table></div>
   <div class="panel" style="margin-top:14px"><h3>Lijst plakken</h3><p class="sub">Eén achievement per regel: naam | omschrijving | punten | categorie. Punten en categorie mogen leeg blijven.</p>
-  <form class="form" data-form="import" style="margin-top:10px"><textarea id="imp" placeholder="Wifi Whisperer | Herstel de wifi | 25 | teamwork"></textarea><button class="pri" type="submit">Toevoegen aan ${esc(edName(S.ed))}</button></form></div></div>
+  <form class="form" data-form="import" style="margin-top:10px"><textarea id="imp" placeholder="Naam | Omschrijving | Punten | Categorie | Spel (mag leeg) | s = geheim, f = alleen eerste"></textarea><button class="pri" type="submit">Toevoegen aan ${esc(edName(S.ed))}</button></form></div></div>
   <div class="sect"><h2>Spellen</h2><div class="panel" style="margin-top:12px">${S.games.map(g=>`<div class="li"><div class="tx"><b>${esc(g.name)}</b> ${g.played[S.ed]?'<span class="pill ok">GESPEELD</span>':''}</div><button data-act="renm" data-kind="game" data-id="${g.id}">Hernoem</button>${delBtn('game',g.id)}</div>`).join('')||'<p class="sub">Nog geen spellen.</p>'}
   <form class="row" data-form="game" style="margin-top:12px;flex-wrap:wrap"><input id="g-name" required maxlength="40" placeholder="Nieuw spel" style="flex:1 1 200px"><button class="pri" type="submit">Spel toevoegen</button></form>
   <p class="hint">Verwijder je een spel, dan blijven de achievements ervan bestaan als algemene achievements.</p></div></div>

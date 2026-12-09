@@ -611,7 +611,7 @@ async function reload(force){
   }
 }
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let sndOn=false,fxOn=true;try{sndOn=localStorage.getItem('lanrealms-snd')==='1';fxOn=localStorage.getItem('lanrealms-fx')!=='0'}catch(e){}
+const sndOn=false;let fxOn=true;
 let AC=null,wf=0,fxMode='',fxP=[],fxRun=false,fxT=0;
 const FAV0=(document.getElementById('fav')||{}).href||'';
 const SND={unlock:[[659,.1,0],[784,.1,.1],[988,.1,.2],[1319,.28,.3]],level:[[523,.12,0],[659,.12,.12],[784,.12,.24],[1047,.12,.36],[784,.1,.5],[1047,.1,.6],[1319,.45,.7]],tick:[[880,.06,0]]};
@@ -1150,7 +1150,7 @@ function render(){
   if(!admin&&['admin','artwork','cards'].includes(view))view='achievements';
   const ae=document.activeElement,keep=ae&&ae.id==='q'?ae.selectionStart:null;
   $('#edsel').innerHTML=S.editions.map(e=>`<option value="${e.id}" ${e.id===S.ed?'selected':''}>${esc(e.name)}</option>`).join('');
-  $('#nav').innerHTML=VIEWS.filter(v=>!['admin','artwork','cards'].includes(v[0])||admin).map(v=>`<button class="${v[0]===view?'on':''}" data-act="nav" data-v="${v[0]}">${v[1]}</button>`).join('')+'<button data-act="tv">TV-modus</button><button data-act="cer">Ceremonie</button><button data-act="snd">Geluid: '+(sndOn?'aan':'uit')+'</button><button data-act="fx">Effecten: '+(fxOn?'aan':'uit')+'</button>'+(myPlayer?'<button data-act="myprof">Mijn profiel</button>':'');
+  $('#nav').innerHTML=VIEWS.filter(v=>!['admin','artwork','cards'].includes(v[0])||admin).map(v=>`<button class="${v[0]===view?'on':''}" data-act="nav" data-v="${v[0]}">${v[1]}</button>`).join('')+'<button data-act="tv">TV-modus</button><button data-act="cer">Ceremonie</button>'+(myPlayer?'<button data-act="myprof">Mijn profiel</button>':'');
   const b=$('#authbtn');b.textContent=me&&!isReader()?'Uitloggen':'Inloggen';$('#who').textContent=me&&!isReader()?(admin?'Beheerder':(myPlayer?myPlayer.name:'Ingelogd')):'';b.classList.toggle('on',admin);
   const note=loadError?`<div class="note"><span>${esc(loadError)}</span></div>`:'';
   $('#app').innerHTML=hero()+note+VIEWFN[view]();
@@ -1225,7 +1225,6 @@ document.addEventListener('click',async e=>{
   const d=t.dataset;if(!d.act.startsWith('del'))pendingDel='';
   switch(d.act){
     case'nav':go(d.v);break;
-    case'snd':sndOn=!sndOn;try{localStorage.setItem('lanrealms-snd',sndOn?'1':'0')}catch(x){}beep('tick');render();break;
     case'fx':fxOn=!fxOn;try{localStorage.setItem('lanrealms-fx',fxOn?'1':'0')}catch(x){}fxInit(false);render();break;
     case'print':try{window.print()}catch(x){}break;
     case'xmas':if(admin){try{await run(sb.from('settings').upsert({key:'xmas',value:ART.xmas?'0':'1'}))}catch(err){break}await reload(true)}break;

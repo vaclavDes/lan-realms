@@ -313,16 +313,16 @@ Object.keys(ICRAW).forEach(k=>ICONS[k]=ICRAW[k].split('/'));
 function sprite(map,pal){let c='';map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const k=row[x];if(k!=='.'&&pal[k])c+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[k]}"/>`}});return c}
 const ICSVG={};Object.keys(ICONS).forEach(k=>ICSVG[k]=sprite(ICONS[k],PAL));
 const LVRAW=[
-'........../........../.cc...cc../cccc.cccc./.cccdccc../..ccdcc.../....h...../....h...../...hhh..../..hhhhhh..',
-'....cc..../...cccc.../..ccdccc../..cccccc../...cdcc.../....hh..../....hh..../....hh..../...hhhh.../..hhhhhh..',
 '....dd..../...dddd.../..dddddd../.dddddddd./dddddddddd/.hhhhhhhh./.hhkkhyyh./.hhkkhyyh./.hhkkhhhh./.hhhhhhhh.',
+'......aa../....dd.a../...dddd.../..dddddd../.dddddddd./dddddddddd/.hhhhhhhh./.hhkkhyyh./.hhkkhyyh./.hhhhhhhh.',
 '....e...../....ee..../..dddddd../.dddddddd./dddddddddd/.bbbbbbbb./.bbyybyyb./.bbyybyyb./.bbbkkbbb./.bbbkkbbb.',
-'..cccccc../.cccdcccc./cccccdcccc/ccdcccccdc/.cccccccc./..cccdcc../...hhhh.../...hhhh.../..hhhhhh../.hhhhhhhh.',
+'.e..dd..e./.e.dddd.e./.dddddddd./dddddddddd/bbbbbbbbbb/bbyybbyybb/bbyybbyybb/bbbbkkbbbb/bbbbkkbbbb/bbbbbbbbbb',
 '....gg..../...gggg.../..gggggg../.bbbbbbbb./.bebbbbeb./.bebbbbeb./.bbbeebbb./.bbeeeebb./bbbeeeebbb/bbbbbbbbbb',
-'.a..ee..a./..eeceee../.eecceeee./eeeceeceee/.eeeeeeee./..eecee.../....hh..../....hh..../...hhhh.../..hhhhhh..',
-'.g..gg..g./.gg.gg.gg./.bb.bb.bb./.bbbbbbbb./.bybbbbyb./.bbbkkbbb./.bbbkkbbb./aaaaaaaaaa/.aaaaaaaa./..aaaaaa..']
+'..g.gg.g../.gg.gg.gg./.bbbbbbbb./.bebbbbeb./.bebbbbeb./.bbbeebbb./bbbeeeebbb/bbeeeeeebb/bbbbbbbbbb/bbbbbbbbbb',
+'.a..gg..a./..gggggg../.bybbbbyb./.bbbkkbbb./.hhhhhhhh./..hhhhhh../...hhhh.../..a.hh.a../.aaa..aaa./..aa..aa..',
+'.g..gg..g./.gg.gg.gg./.bb.bb.bb./.bbbbbbbb./.bybbbbyb./.bbbkkbbb./.bbbkkbbb./aaaaaaaaaa/.aaaaaaaa./..aaaaaa..'];
 const LVSVG=LVRAW.map(r=>sprite(r.split('/'),PAL));
-const LEVELS=[[0,'Zaadje'],[40,'Scheutje'],[100,'Houten Hut'],[180,'Gildehuis'],[280,'Oude Eik'],[400,'Elfenhal'],[550,'Lichtende Boom'],[750,'Hemelburcht']];
+const LEVELS=[[0,'Wooden Hut'],[40,'Cozy Cottage'],[100,'Guild House'],[180,'Guild Hall'],[280,'Elven Chapel'],[400,'Elven Hall'],[550,'Floating Citadel'],[750,'Sky Citadel']];
 const LVCOL=['#64B879','#64B879','#4EF2CF','#4EF2CF','#B99AFF','#B99AFF','#E7BD73','#E7BD73'];
 let ART={banner:'',footer:'',divider:'',podium:'',gate:'',unlock:'',favicon:'',bannerx:'',footerx:'',chars:[],levels:[],frames:[],trophies:[],lock:[],walk:[],uikit:[],catart:{},gameart:{},xmas:false};
 const life=pid=>S.unlocks.filter(u=>u.p===pid&&ach(u.a)).reduce((t,u)=>t+ach(u.a).pts,0);
@@ -335,7 +335,7 @@ const STYLE_P=`Pixel art in the style of the attached 'Pixel Realms' reference. 
 const ASSETS={
  banner:{t:'Banner',sub:'Breed beeld (3:1). Komt bovenaan elke pagina en in de TV-modus.',p:STYLE_P+` Create a wide panoramic banner, aspect ratio 3:1 (for example 1536x512). Scene: an enchanted night forest with an elven guild hall with glowing yellow windows, a waterfall, a wooden bridge over a stream, a big full moon, stars, fireflies, glowing cyan mushrooms and a glowing rune portal. Keep the left side calmer and darker because a title will be placed on top, and keep the bottom quarter darker for readability. No text.`},
  chars:{t:'Personages',sub:'8 personages in één afbeelding (4 kolommen, 2 rijen). Spelers kiezen er één in hun profiel.',p:STYLE_P+` Create ONE image with a grid of 4 columns x 2 rows = 8 different fantasy hero characters, equal square cells, each character full body, front-facing, centered, same size and same pixel scale, on a flat solid #081820 background, with empty space around each character. No borders, no grid lines, no text. Characters left to right, top to bottom: 1 forest ranger with green hood and bow, 2 purple mage with staff, 3 armored knight with shield, 4 sneaky rogue with cyan scarf, 5 bard with a lute, 6 cleric with glowing gold staff, 7 druid with leaf crown, 8 goblin tinkerer. Every character wears a small gaming headset around the neck or on the head, as a joke.`},
- levels:{t:'Level-badges',sub:'8 badges in één afbeelding (4 kolommen, 2 rijen), van level 1 tot 8.',p:STYLE_P+` ONE image with a grid of 4 columns x 2 rows = 8 progression badges, equal square cells, each object centered on a flat solid #081820 background, no text, no borders, empty margin around each. Left to right, top to bottom, growing in grandeur: 1 tiny seedling in soil, 2 young tree, 3 small wooden hut, 4 guild house with cyan banner, 5 ancient oak tree, 6 elven hall with glowing arch, 7 luminous glowing tree with cyan leaves and sparkles, 8 sky citadel on clouds with gold spires.`},
+ levels:{t:'Level-badges',sub:'8 badges in één afbeelding (4 kolommen, 2 rijen), van level 1 tot 8.',p:STYLE_P+` ONE image with a grid of 4 columns x 2 rows = 8 progression badges, equal square cells, each object centered on a flat solid #081820 background, no text, no borders, empty margin around each. Left to right, top to bottom, growing in grandeur: 1 small wooden hut with a glowing window, 2 cozy timber cottage with chimney smoke, 3 guild house with a cyan banner, 4 large guild hall with two cyan banners, 5 small elven chapel with glowing arch door, 6 grand elven hall with spires, 7 elven citadel on a small floating island with sparkles, 8 big sky citadel on a floating island with clouds and gold spires.`},
  footer:{t:'Footer',sub:'Brede strook (12:1) onderaan elke pagina. De personages van de spelers lopen er overheen.',p:STYLE_P+` A wide, seamlessly tileable horizontal strip, aspect ratio 12:1 (for example 1536x128), forest floor at the bottom: grass tufts, glowing cyan mushrooms, small lanterns, tiny flowers, a few stones. Flat solid #081820 background above the ground line. No characters, no text.`},
  divider:{t:'Scheidingslijn',sub:'Dunne strook (24:1) tussen secties.',p:STYLE_P+` A thin horizontal decorative divider ornament, aspect ratio 24:1 (for example 1536x64), tileable left and right: a vine with small leaves and a glowing cyan gem in the center, on a flat solid #081820 background.`}
 };
@@ -973,7 +973,7 @@ function vScore(){
   <div class="cols"><div class="panel"><h2>Meest behaald</h2><div style="margin-top:8px">${list(most)}</div></div>
   <div class="panel"><h2>Zeldzaamst</h2><div style="margin-top:8px">${list(rare)}</div><p class="count" style="margin-top:10px">${never} achievements nog door niemand behaald.</p></div></div>
   <div class="cols"><div class="panel"><h2>Per categorie</h2>${bars(cats)}</div><div class="panel"><h2>Per spel</h2>${gms.length?bars(gms):'<p class="sub">Nog geen spellen gespeeld.</p>'}</div></div>
-  <div class="sect"><h2>Levels</h2><p class="sub">Je level groeit met al je punten, over alle edities heen.</p><div class="panel" style="margin-top:12px">${LEVELS.map((l,i)=>`<div class="li">${lvlIcon(i+1,40)}<div class="tx"><b>${l[1]}</b> <span class="count">vanaf ${l[0]} punten</span></div><div class="avs" style="margin-left:0">${S.players.filter(p=>levelOf(life(p.id)).n===i+1).map(p=>avatar(p)).join('')}</div></div>`).join('')}</div></div>
+  <div class="sect"><h2>Levels</h2><p class="sub">Je level stijgt met al je punten, over alle edities heen.</p><div class="panel" style="margin-top:12px">${LEVELS.map((l,i)=>`<div class="li">${lvlIcon(i+1,40)}<div class="tx"><b>${l[1]}</b> <span class="count">vanaf ${l[0]} punten</span></div><div class="avs" style="margin-left:0">${S.players.filter(p=>levelOf(life(p.id)).n===i+1).map(p=>avatar(p)).join('')}</div></div>`).join('')}</div></div>
   ${S.editions.length>1?`<div class="sect"><h2>Edities vergeleken</h2><div class="scroll" style="margin-top:12px"><table><tr><th>Speler</th>${S.editions.map(e=>`<th class="num">${esc(e.name)}</th>`).join('')}</tr>${S.players.map(p=>`<tr><td>${esc(p.name)}</td>${S.editions.map(e=>`<td class="num">${score(p.id,e.id)}</td>`).join('')}</tr>`).join('')}</table></div>
   <p class="count" style="margin-top:8px">Terugkerende achievements zijn dezelfde in elke editie, dus je ziet wie ze elk jaar haalt.</p></div>`:''}`;
 }

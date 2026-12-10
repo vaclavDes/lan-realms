@@ -470,7 +470,7 @@ function syncCats(){CATS={};S.cats.forEach(c=>CATS[c.id]=c.name)}
 function save(){}
 
 /* ---------- state ---------- */
-let S=load(),admin=false,view='achievements',tab='all',q='',status='all',tvOpen=false,ceOpen=false,ceStep=0,ceSteps=[],pendingDel='',tmpImg=null,exportText='',confirmReset=false,me=null,myPlayer=null,ready=false,hasSecrets=false,loadError='',authMode='login';
+let S=load(),admin=false,isEd=false,editorUids=new Set(),view='achievements',tab='all',q='',status='all',tvOpen=false,ceOpen=false,ceStep=0,ceSteps=[],pendingDel='',tmpImg=null,exportText='',confirmReset=false,me=null,myPlayer=null,ready=false,hasSecrets=false,loadError='',authMode='login';
 const ownIds=new Set();let rt=null;
 const ach=id=>S.achs.find(a=>a.id===id),pl=id=>S.players.find(p=>p.id===id),gm=id=>S.games.find(g=>g.id===id);
 const ul=(aid,e)=>S.unlocks.filter(u=>u.a===aid&&u.e===(e||S.ed));
@@ -480,7 +480,7 @@ const pct=a=>S.players.length?Math.round(ul(a.id).length/S.players.length*100):0
 const rar=a=>a.pts>=100?'gold':a.pts>=50?'purple':a.pts>=25?'cyan':'green';
 const edName=id=>(S.editions.find(e=>e.id===id)||{}).name||id;
 const edAchs=()=>S.achs.filter(a=>a.eds.includes(S.ed));
-const hiddenSecret=a=>a.secret&&!admin&&!ul(a.id).length;
+const hiddenSecret=a=>a.secret&&!isEd&&!ul(a.id).length;
 const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})};
 
 const lockIcon=px=>ART.lock[1]?`<img class="ico art" style="width:${px||56}px;height:${px||56}px;padding:4px;border-color:#28634B" src="${esc(ART.lock[1])}" alt="">`:lockIcon0(px);
@@ -597,6 +597,7 @@ async function reload(force){
       players:pp.map(p=>({id:p.id,uid:p.user_id,name:p.name,bio:p.bio||'',fav:p.favorite_game||'',color:p.color||PCOL[0],sp:p.sprite!=null?p.sprite:0})),
       unlocks:un.map(u=>({id:u.id,a:u.achievement_id,p:u.player_id,e:u.edition_id,t:new Date(u.created_at).getTime(),note:u.note||''})),
       suggestions:su.map(x=>({id:x.id,name:x.name,desc:x.description||'',by:x.by_name||'',status:x.status==='approved'?'ok':x.status==='rejected'?'no':'open'}))};
+    if(admin){try{const er=await sb.from('editors').select('user_id');editorUids=new Set((er.data||[]).map(x=>x.user_id))}catch(x){}}
     let want='';try{want=localStorage.getItem('lanrealms-ed')||''}catch(x){}
     S.ed=S.editions.find(e=>e.id===cur)?cur:(S.editions.find(e=>e.id===want)?want:(S.editions.length?S.editions[S.editions.length-1].id:''));
     syncCats();
@@ -741,10 +742,10 @@ async function doGate(code){
 }
 
 async function handleSession(sess){
-  me=sess?sess.user:null;admin=false;
+  me=sess?sess.user:null;admin=false;isEd=false;
   document.body.classList.remove('booting');document.body.classList.toggle('gated',!me);
   if(!me){ready=true;S=load();myPlayer=null;renderGate();return}
-  if(me){const r=await sb.from('admins').select('user_id').eq('user_id',me.id);admin=!!(r.data&&r.data.length)}
+  if(me){const r=await sb.from('admins').select('user_id').eq('user_id',me.id);admin=!!(r.data&&r.data.length);isEd=admin;if(!admin){const q2=await sb.from('editors').select('user_id').eq('user_id',me.id);isEd=!!(q2.data&&q2.data.length)}}
   await reload(true);
 }
 function authModal(msg){
@@ -778,7 +779,7 @@ async function doRegister(name,pw,claim){
 }
 
 async function toggleUnlock(aid,pid){
-  if(!admin)return;
+  if(!isEd)return;
   const a=ach(aid),u=S.unlocks.find(x=>x.a===aid&&x.p===pid&&x.e===S.ed),lb=levelOf(life(pid)).n;
   try{
     if(u){await run(sb.from('unlocks').delete().eq('id',u.id))}
@@ -862,7 +863,7 @@ function openAch(id){
   <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="pts">+${a.pts} PTS</span><span class="pct">${pct(a)}% van de spelers</span>
   ${a.secret?'<span class="tag">GEHEIM</span>':''}${a.first?'<span class="tag f">ALLEEN EERSTE</span>':''}${a.game?`<span class="tag">${esc(gm(a.game)?gm(a.game).name:'')}</span>`:''}</div></div></div>`;
   h+=`<div class="sect"><h3>Behaald door</h3>${u.length?u.sort((x,y)=>x.t-y.t).map(x=>{const p=pl(x.p);return p?`<div class="li">${avatar(p)}<div class="tx">${esc(p.name)}</div><div class="tm">${fmt(x.t)}</div></div>`:''}).join(''):'<p class="sub">Nog niemand.</p>'}</div>`;
-  if(admin){
+  if(isEd){
     h+=`<div class="sect"><h3>Aanduiden bij speler</h3><p class="sub">Tik om toe te kennen. Tik opnieuw om weer weg te halen.</p><div class="pgrid">`;
     h+=S.players.map(p=>{const has=u.some(x=>x.p===p.id),locked=a.first&&u.length&&!has;
       return`<button class="pbtn ${has?'on':''}" data-act="tgl" data-a="${a.id}" data-p="${p.id}" ${locked?'disabled':''}>${avatar(p)}<span>${esc(p.name)}${has?' ✓':''}</span></button>`}).join('');
@@ -902,6 +903,7 @@ function playerForm(id){
   <label>Favoriet spel<input id="p-fav" maxlength="40" value="${esc(p.fav)}"></label>
   <div><div class="count" style="margin-bottom:6px">Personage</div><div class="chars">${Array.from({length:charN()},(_,i)=>`<label><input type="radio" name="sp" value="${i}" ${sp===i?'checked':''}><span>${charArt(i,p.color)}</span></label>`).join('')}</div></div>
   <div><div class="count" style="margin-bottom:6px">Kleur</div><div class="swatches">${PCOL.map(c=>`<label><input type="radio" name="pc" value="${c}" ${p.color===c?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div></div>
+  ${admin&&id&&p.uid?`<label class="row count" style="gap:8px"><input type="checkbox" id="p-ed" ${editorUids.has(p.uid)?'checked':''} style="flex:none">Redacteur (mag achievements en spellen beheren, geen spelers of edities)</label>`:''}
   <div class="row" style="flex-wrap:wrap"><button class="pri" type="submit">Opslaan</button>
   ${id&&admin?`<button type="button" class="danger" data-act="delpl" data-id="${id}">${pendingDel==='pl:'+id?'Zeker weten? Alles van deze speler verdwijnt':'Verwijderen'}</button>`:''}</div></form>`);
 }
@@ -931,9 +933,9 @@ function vAch(){
     const u=ul(a.id),hid=hiddenSecret(a),claimed=a.first&&u.length,p0=claimed?pl(u[0].p):null;
     return`<button class="card ${u.length?'':'locked'}" data-act="ach" data-id="${a.id}">${hid?lockIcon(56):lkWrap(icon(a,56),!u.length)}
     <span class="meta"><span class="nm">${hid?'???':esc(a.name)}</span><span class="ds">${hid?'Geheime achievement':esc(a.desc)}</span>
-    <span class="ft"><span class="pts">+${a.pts}</span><span class="pct">${pct(a)}%</span>${a.first?`<span class="tag f">${claimed&&p0?'GECLAIMD: '+esc(p0.name):'ALLEEN EERSTE'}</span>`:''}${a.secret&&admin?'<span class="tag">GEHEIM</span>':''}
+    <span class="ft"><span class="pts">+${a.pts}</span><span class="pct">${pct(a)}%</span>${a.first?`<span class="tag f">${claimed&&p0?'GECLAIMD: '+esc(p0.name):'ALLEEN EERSTE'}</span>`:''}${a.secret&&isEd?'<span class="tag">GEHEIM</span>':''}
     <span class="avs">${u.slice(0,5).map(x=>pl(x.p)?avatar(pl(x.p)):'').join('')}</span></span></span></button>`};
-  return`<h1>Achievements</h1><p class="sub">${esc(edName(S.ed))}. ${admin?'Tik op een achievement om hem aan een speler te geven.':'Tik op een achievement voor details.'}</p>
+  return`<h1>Achievements</h1><p class="sub">${esc(edName(S.ed))}. ${isEd?'Tik op een achievement om hem aan een speler te geven.':'Tik op een achievement voor details.'}</p>
   <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" class="${t[0]===tab?'on':''} ${t[0][0]==='g'?'game':''}" data-act="tab" data-v="${t[0]}">${t[2]||''}${esc(t[1])}</button>`).join('')}</div>
   <div class="tools"><input id="q" type="search" placeholder="Zoek op naam of omschrijving" value="${esc(q)}" aria-label="Zoeken">
   <select id="st" aria-label="Filter"><option value="all" ${status==='all'?'selected':''}>Alle</option><option value="unlocked" ${status==='unlocked'?'selected':''}>Behaald</option><option value="locked" ${status==='locked'?'selected':''}>Nog niet behaald</option></select>
@@ -943,14 +945,14 @@ function vAch(){
 
 function vGames(){
   return`<h1>Spellen</h1><p class="sub">Vink een spel aan als gespeeld. Het krijgt dan een eigen tab bij de achievements.</p>
-  ${admin?`<form class="row" data-form="game" style="margin-top:14px;flex-wrap:wrap"><input id="g-name" required maxlength="40" placeholder="Nieuw spel" style="flex:1 1 200px"><button class="pri" type="submit">Spel toevoegen</button></form>`:''}
+  ${isEd?`<form class="row" data-form="game" style="margin-top:14px;flex-wrap:wrap"><input id="g-name" required maxlength="40" placeholder="Nieuw spel" style="flex:1 1 200px"><button class="pri" type="submit">Spel toevoegen</button></form>`:''}
   <div class="grid" style="margin-top:16px">${S.games.map(g=>{const on=!!g.played[S.ed],n=S.achs.filter(a=>a.game===g.id&&a.eds.includes(S.ed)).length;
     return`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="overflow-wrap:anywhere;display:flex;gap:8px;align-items:center">${gameIcon(g.id,24)}${esc(g.name)}</h3><span class="pill ${on?'ok':''}">${on?'GESPEELD':'NOG NIET'}</span></div>
     <p class="count" style="margin:8px 0 12px">${n} spel-achievements in ${esc(edName(S.ed))}</p>
-    <div class="row" style="flex-wrap:wrap">${admin?`<button data-act="toggame" data-id="${g.id}" class="${on?'':'pri'}">${on?'Markeer als niet gespeeld':'Markeer als gespeeld'}</button>`:''}
+    <div class="row" style="flex-wrap:wrap">${isEd?`<button data-act="toggame" data-id="${g.id}" class="${on?'':'pri'}">${on?'Markeer als niet gespeeld':'Markeer als gespeeld'}</button>`:''}
     ${on?`<button data-act="gotogame" data-id="${g.id}">Bekijk tab</button>`:''}
-    ${admin?`<button data-act="renm" data-kind="game" data-id="${g.id}">Hernoem</button>${delBtn('game',g.id)}`:''}</div></div>`}).join('')}</div>
-  ${admin?'<p class="hint">Verwijder je een spel, dan blijven de achievements ervan bestaan als algemene achievements.</p>':''}`;
+    ${isEd?`<button data-act="renm" data-kind="game" data-id="${g.id}">Hernoem</button>${delBtn('game',g.id)}`:''}</div></div>`}).join('')}</div>
+  ${isEd?'<p class="hint">Verwijder je een spel, dan blijven de achievements ervan bestaan als algemene achievements.</p>':''}`;
 }
 
 function board(){return S.players.map(p=>({p,s:score(p.id),n:myUl(p.id).length})).sort((a,b)=>b.s-a.s||b.n-a.n)}
@@ -989,16 +991,16 @@ function vSuggest(){
   const open=S.suggestions.filter(s=>s.status==='open'),done=S.suggestions.filter(s=>s.status!=='open');
   return`<h1>Voorstellen</h1><p class="sub">Heb je een idee voor een achievement? Stuur het in. De beheerder keurt het goed.</p>
   <div class="cols">${me?`<div class="panel"><h2>Nieuw voorstel</h2><form class="form" data-form="suggest" style="margin-top:12px"><label>Naam<input id="s-name" required maxlength="60"></label><label>Wat moet je doen?<textarea id="s-desc" required maxlength="200"></textarea></label><button class="pri" type="submit">Voorstel indienen</button></form></div>`:`<div class="panel"><h2>Nieuw voorstel</h2><p class="sub">Log in om een voorstel in te dienen.</p><button class="pri" data-act="auth" style="margin-top:12px">Inloggen</button></div>`}
-  <div class="panel"><h2>Wachten op goedkeuring</h2>${open.length?open.map(s=>`<div class="li"><div class="tx"><b>${esc(s.name)}</b><div class="count">${esc(s.desc)} (van ${esc(s.by)})</div></div>${admin?`<button class="pri" data-act="approve" data-id="${s.id}">Goed</button><button class="danger" data-act="reject" data-id="${s.id}">Nee</button>${delBtn('sug',s.id)}`:''}</div>`).join(''):'<p class="sub">Geen openstaande voorstellen.</p>'}
-  ${done.length?`<h3 style="margin-top:18px">Behandeld</h3>${done.map(s=>`<div class="li"><div class="tx">${esc(s.name)}</div><span class="pill ${s.status==='ok'?'ok':''}">${s.status==='ok'?'GOEDGEKEURD':'AFGEWEZEN'}</span>${admin?delBtn('sug',s.id):''}</div>`).join('')}`:''}</div></div>`;
+  <div class="panel"><h2>Wachten op goedkeuring</h2>${open.length?open.map(s=>`<div class="li"><div class="tx"><b>${esc(s.name)}</b><div class="count">${esc(s.desc)} (van ${esc(s.by)})</div></div>${isEd?`<button class="pri" data-act="approve" data-id="${s.id}">Goed</button><button class="danger" data-act="reject" data-id="${s.id}">Nee</button>${delBtn('sug',s.id)}`:''}</div>`).join(''):'<p class="sub">Geen openstaande voorstellen.</p>'}
+  ${done.length?`<h3 style="margin-top:18px">Behandeld</h3>${done.map(s=>`<div class="li"><div class="tx">${esc(s.name)}</div><span class="pill ${s.status==='ok'?'ok':''}">${s.status==='ok'?'GOEDGEKEURD':'AFGEWEZEN'}</span>${isEd?delBtn('sug',s.id):''}</div>`).join('')}`:''}</div></div>`;
 }
 
 function vAdmin(){
-  if(!admin)return`<h1>Beheer</h1><div class="empty" style="margin-top:16px">Alleen de beheerder kan hier aanpassen. Log rechtsboven in als beheerder.</div>`;
-  return`<h1>Beheer</h1><p class="sub">Spelers, achievements, edities en data.</p>
-  <div class="sect"><h2>Spelers</h2><div class="panel" style="margin-top:12px">${S.players.map(p=>`<div class="li">${avatar(p)}<div class="tx"><b>${esc(p.name)}</b><div class="count">${esc(p.bio)}</div></div><button data-act="editpl" data-id="${p.id}">Bewerk</button>${delBtn('pl',p.id)}</div>`).join('')}
+  if(!isEd)return`<h1>Beheer</h1><div class="empty" style="margin-top:16px">Alleen de beheerder of een redacteur kan hier aanpassen. Log rechtsboven in.</div>`;
+  return`<h1>Beheer</h1><p class="sub">${admin?'Spelers, achievements, edities en data.':'Achievements, spellen en categorieën.'}</p>
+  ${admin?`<div class="sect"><h2>Spelers</h2><div class="panel" style="margin-top:12px">${S.players.map(p=>`<div class="li">${avatar(p)}<div class="tx"><b>${esc(p.name)}</b><div class="count">${esc(p.bio)}</div></div><button data-act="editpl" data-id="${p.id}">Bewerk</button>${delBtn('pl',p.id)}</div>`).join('')}
   <div class="row" style="margin-top:12px"><button class="pri" data-act="editpl" data-id="">Speler toevoegen</button></div>
-  <p class="count" style="margin-top:10px">Spelers registreren zich zelf via Inloggen rechtsboven. Maak je hier alvast een speler aan, dan kan die persoon bij het registreren dat profiel kiezen.</p></div></div>
+  <p class="count" style="margin-top:10px">Spelers registreren zich zelf via Inloggen rechtsboven. Maak je hier alvast een speler aan, dan kan die persoon bij het registreren dat profiel kiezen.</p></div></div>`:''}
   <div class="sect"><h2>Achievements</h2><div class="row" style="margin:12px 0;flex-wrap:wrap"><button class="pri" data-act="editach" data-id="">Nieuwe achievement</button></div>
   <div class="scroll"><table><tr><th></th><th>Naam</th><th>Categorie</th><th class="num">Punten</th><th>Info</th><th></th></tr>${S.achs.map(a=>`<tr><td>${icon(a,32)}</td><td>${esc(a.name)}</td><td>${esc(CATS[a.cat])}${a.game&&gm(a.game)?' · '+esc(gm(a.game).name):''}</td><td class="num">${a.pts}</td><td>${a.secret?'<span class="tag">GEHEIM</span> ':''}${a.first?'<span class="tag f">EERSTE</span> ':''}<span class="count">${a.eds.map(edName).join(', ')}</span></td><td><div class="row"><button data-act="editach" data-id="${a.id}">Bewerk</button>${delBtn('ach',a.id)}</div></td></tr>`).join('')}</table></div>
   <div class="panel" style="margin-top:14px"><h3>Lijst plakken</h3><p class="sub">Eén achievement per regel: naam | omschrijving | punten | categorie. Punten en categorie mogen leeg blijven.</p>
@@ -1009,11 +1011,11 @@ function vAdmin(){
   <div class="sect"><h2>Categorieën</h2><div class="panel" style="margin-top:12px">${S.cats.map(c=>`<div class="li"><div class="tx"><b>${esc(c.name)}</b> <span class="count">${S.achs.filter(a=>a.cat===c.id).length} achievements</span></div><button data-act="renm" data-kind="cat" data-id="${c.id}">Hernoem</button>${delBtn('cat',c.id)}</div>`).join('')}
   <form class="row" data-form="cat" style="margin-top:12px;flex-wrap:wrap"><input id="c-name" required maxlength="30" placeholder="Nieuwe categorie" style="flex:1 1 200px"><button class="pri" type="submit">Categorie toevoegen</button></form>
   <p class="hint">Verwijder je een categorie, dan gaan de achievements naar de eerste categorie in de lijst.</p></div></div>
-  <div class="sect"><h2>Edities</h2><div class="panel" style="margin-top:12px">${S.editions.map(e=>`<div class="li"><div class="tx"><b>${esc(e.name)}</b>${e.id===S.ed?' <span class="pill ok">ACTIEF</span>':''} <span class="count">${S.achs.filter(a=>a.eds.includes(e.id)).length} achievements</span></div><button data-act="renm" data-kind="edition" data-id="${e.id}">Hernoem</button>${delBtn('edition',e.id)}</div>`).join('')}
+  ${admin?`<div class="sect"><h2>Edities</h2><div class="panel" style="margin-top:12px">${S.editions.map(e=>`<div class="li"><div class="tx"><b>${esc(e.name)}</b>${e.id===S.ed?' <span class="pill ok">ACTIEF</span>':''} <span class="count">${S.achs.filter(a=>a.eds.includes(e.id)).length} achievements</span></div><button data-act="renm" data-kind="edition" data-id="${e.id}">Hernoem</button>${delBtn('edition',e.id)}</div>`).join('')}
   <p class="hint">Een editie verwijderen wist ook alle behaalde achievements van die editie.</p>
   <form class="row" data-form="edition" style="margin-top:14px;flex-wrap:wrap"><input id="e-name" required maxlength="30" placeholder="Bijvoorbeeld LAN 2027" style="flex:1 1 180px"><label class="row count"><input type="checkbox" id="e-copy" checked>Neem alle achievements over</label><button class="pri" type="submit">Nieuwe editie</button></form></div></div>
   <div class="sect"><h2>Data</h2><div class="panel" style="margin-top:12px"><div class="row" style="flex-wrap:wrap"><button data-act="export">Toon back-up</button><button class="${confirmReset?'danger':''}" data-act="sample">${confirmReset?'Zeker? Voorbeeld-achievements toevoegen':'Voorbeeld-achievements toevoegen'}</button></div>
-  ${exportText?`<textarea id="exp" readonly style="margin-top:12px;min-height:140px">${esc(exportText)}</textarea><div class="row" style="margin-top:8px"><button data-act="copyexp">Kopieer</button></div>`:''}</div></div>`;
+  ${exportText?`<textarea id="exp" readonly style="margin-top:12px;min-height:140px">${esc(exportText)}</textarea><div class="row" style="margin-top:8px"><button data-act="copyexp">Kopieer</button></div>`:''}</div></div>`:''}`;
 }
 
 /* ---------- artwork ---------- */
@@ -1147,11 +1149,11 @@ function vCards(){
 const VIEWFN={cards:vCards,artwork:vArt,achievements:vAch,games:vGames,score:vScore,players:vPlayers,suggest:vSuggest,admin:vAdmin};
 function render(){
   if(!ready){$('#app').innerHTML=hero()+'<div class="empty">Laden...</div>';document.querySelectorAll('#app canvas.scene').forEach(drawScene);return}
-  if(!admin&&['admin','artwork','cards'].includes(view))view='achievements';
+  if((!admin&&['artwork','cards'].includes(view))||(!isEd&&view==='admin'))view='achievements';
   const ae=document.activeElement,keep=ae&&ae.id==='q'?ae.selectionStart:null;
   $('#edsel').innerHTML=S.editions.map(e=>`<option value="${e.id}" ${e.id===S.ed?'selected':''}>${esc(e.name)}</option>`).join('');
-  $('#nav').innerHTML=VIEWS.filter(v=>!['admin','artwork','cards'].includes(v[0])||admin).map(v=>`<button class="${v[0]===view?'on':''}" data-act="nav" data-v="${v[0]}">${v[1]}</button>`).join('')+'<button data-act="tv">TV-modus</button><button data-act="cer">Ceremonie</button>'+(myPlayer?'<button data-act="myprof">Mijn profiel</button>':'');
-  const b=$('#authbtn');b.textContent=me&&!isReader()?'Uitloggen':'Inloggen';$('#who').textContent=me&&!isReader()?(admin?'Beheerder':(myPlayer?myPlayer.name:'Ingelogd')):'';b.classList.toggle('on',admin);
+  $('#nav').innerHTML=VIEWS.filter(v=>v[0]==='admin'?isEd:(['artwork','cards'].includes(v[0])?admin:true)).map(v=>`<button class="${v[0]===view?'on':''}" data-act="nav" data-v="${v[0]}">${v[1]}</button>`).join('')+'<button data-act="tv">TV-modus</button><button data-act="cer">Ceremonie</button>'+(myPlayer?'<button data-act="myprof">Mijn profiel</button>':'');
+  const b=$('#authbtn');b.textContent=me&&!isReader()?'Uitloggen':'Inloggen';$('#who').textContent=me&&!isReader()?(admin?'Beheerder':(isEd?'Redacteur':(myPlayer?myPlayer.name:'Ingelogd'))):'';b.classList.toggle('on',admin);
   const note=loadError?`<div class="note"><span>${esc(loadError)}</span></div>`:'';
   $('#app').innerHTML=hero()+note+VIEWFN[view]();
   document.querySelectorAll('#app canvas.scene').forEach(drawScene);
@@ -1243,21 +1245,21 @@ document.addEventListener('click',async e=>{
     case'ach':openAch(d.id);break;
     case'tgl':await toggleUnlock(d.a,d.p);break;
     case'close':closeModal();break;
-    case'editach':if(admin){pendingDel='';achForm(d.id)}break;
-    case'delach':if(!admin)break;if(pendingDel==='ach:'+d.id){await delX('ach',d.id);closeModal()}else{pendingDel='ach:'+d.id;achForm(d.id)}break;
+    case'editach':if(isEd){pendingDel='';achForm(d.id)}break;
+    case'delach':if(!isEd)break;if(pendingDel==='ach:'+d.id){await delX('ach',d.id);closeModal()}else{pendingDel='ach:'+d.id;achForm(d.id)}break;
     case'rmimg':tmpImg='';$('#f-prev').innerHTML='';break;
     case'editpl':if(admin||(myPlayer&&d.id&&d.id===myPlayer.id)){pendingDel='';playerForm(d.id)}break;
     case'delpl':if(!admin)break;if(pendingDel==='pl:'+d.id){await delX('pl',d.id);closeModal()}else{pendingDel='pl:'+d.id;playerForm(d.id)}break;
     case'pl':profile(d.id);break;
-    case'renm':if(admin)renameForm(d.kind,d.id);break;
-    case'delx':if(admin)await delX(d.kind,d.id);break;
-    case'toggame':if(admin){
+    case'renm':if(isEd&&(admin||d.kind!=='edition'))renameForm(d.kind,d.id);break;
+    case'delx':if(isEd&&(admin||!['edition','pl'].includes(d.kind)))await delX(d.kind,d.id);break;
+    case'toggame':if(isEd){
       const g=gm(d.id),on=!!g.played[S.ed];
       try{if(on)await run(sb.from('edition_games').delete().eq('edition_id',S.ed).eq('game_id',g.id));else await run(sb.from('edition_games').insert({edition_id:S.ed,game_id:g.id}))}catch(err){break}
       await reload(true);if(!on)toast(null,'Nieuwe tab',g.name+' staat nu bij de achievements.');
     }break;
     case'gotogame':tab='g:'+d.id;go('achievements');break;
-    case'approve':if(admin){
+    case'approve':if(isEd){
       const sg=S.suggestions.find(x=>x.id===d.id);
       try{
         const c=S.cats.find(x=>/sociaal/i.test(x.name))||S.cats[0]||{};
@@ -1266,7 +1268,7 @@ document.addEventListener('click',async e=>{
       }catch(err){break}
       await reload(true);toast(null,'Goedgekeurd','Toegevoegd met 10 punten. Pas punten aan in Beheer.');
     }break;
-    case'reject':if(admin){try{await run(sb.from('suggestions').update({status:'rejected'}).eq('id',d.id))}catch(err){break}await reload(true)}break;
+    case'reject':if(isEd){try{await run(sb.from('suggestions').update({status:'rejected'}).eq('id',d.id))}catch(err){break}await reload(true)}break;
     case'export':exportText=JSON.stringify(S);render();break;
     case'copyexp':{const el=$('#exp');if(el){el.select();if(navigator.clipboard)navigator.clipboard.writeText(el.value).then(()=>toast(null,'Gekopieerd','Back-up staat op je klembord.'),()=>{})}break}
     case'sample':if(admin){
@@ -1312,10 +1314,16 @@ document.addEventListener('submit',async e=>{
     if(!(admin||(myPlayer&&id&&id===myPlayer.id)))return;
     const c=(document.querySelector('input[name=pc]:checked')||{}).value||PCOL[0];
     const row={name:v('p-name').trim(),bio:v('p-bio').trim(),favorite_game:v('p-fav').trim(),color:c,sprite:+((document.querySelector('input[name=sp]:checked')||{}).value||0)};
-    try{if(id)await run(sb.from('players').update(row).eq('id',id));else await run(sb.from('players').insert(row))}catch(err){return}
+    try{if(id)await run(sb.from('players').update(row).eq('id',id));else await run(sb.from('players').insert(row))
+      const pp=id?pl(id):null,box=$('#p-ed');
+      if(admin&&pp&&pp.uid&&box){
+        if(box.checked&&!editorUids.has(pp.uid))await run(sb.from('editors').insert({user_id:pp.uid}));
+        else if(!box.checked&&editorUids.has(pp.uid))await run(sb.from('editors').delete().eq('user_id',pp.uid));
+      }}catch(err){return}
     closeModal();await reload(true);return;
   }
-  if(!admin)return;
+  if(!isEd)return;
+  if((k==='edition'||(k==='rename'&&f.dataset.kind==='edition'))&&!admin)return;
   try{
     if(k==='ach'){
       const id=f.dataset.id,eds=[...document.querySelectorAll('.f-ed:checked')].map(x=>x.value);

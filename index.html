@@ -723,7 +723,7 @@ function renderGate(){
   <form class="gform" data-form="gate"><label class="count" for="g-code">De poort opent alleen voor wie de toegangscode kent</label>
   <input id="g-code" type="password" required autocomplete="current-password" placeholder="Toegangscode" aria-label="Toegangscode">
   <button class="pri" type="submit">Binnenkomen</button><div class="gerr" id="gerr" role="alert"></div></form>
-  <p class="hint">Alleen voor deelnemers van het LAN.</p></div>`;
+  <p class="hint">Alleen voor deelnemers van de LAN.</p></div>`;
   const c=g.querySelector('canvas.gscene');if(c)drawGate(c);
 }
 function gateErr(m){

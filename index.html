@@ -678,7 +678,7 @@ function drawFoot(){
   const fs=ART.xmas&&ART.footerx?ART.footerx:ART.footer;
   const w0=ART.walk.length?esc(ART.walk[wf%ART.walk.length]):'';
   const wk=ART.walk.length?`<div class="wkr w1"><img class="wk" src="${w0}" alt=""></div><div class="wkr w2"><img class="wk" src="${w0}" alt=""></div>`:'';
-  f.innerHTML=(fs?`<img class="fi" src="${esc(fs)}" alt="">`:'<canvas class="fl" width="192" height="24"></canvas>')+`<div class="walkers">${S.players.slice(0,8).map(p=>avatar(p)).join('')}</div>`+wk;
+  f.innerHTML=(fs?`<img class="fi" src="${esc(fs)}" alt="">`:'<canvas class="fl" width="192" height="24"></canvas>')+wk;
   const c=f.querySelector('canvas.fl');if(c)drawGround(c);
 }
 function scheduleReload(){clearTimeout(rt);rt=setTimeout(()=>reload(false),400)}
